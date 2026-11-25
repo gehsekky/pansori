@@ -34,10 +34,10 @@ export function rollSpellAttack(
   const advantage = edges.advantage || !!opts.extraAdvantage;
   // SRD Spell Scroll — the scroll's own attack bonus replaces the caster's.
   const fixed = ctx.itemCast?.attackBonus;
-  const fixedShift = fixed !== undefined ? spellAttackBonus(char.level, castingScore) - fixed : 0;
+  const fixedShift = fixed !== undefined ? spellAttackBonus(char, castingScore) - fixed : 0;
   // Held items' spell attack bonus (War Mage, Staff of Power / the Magi / Woodlands).
   const itemBonus = char.worn_traits?.spellAttackBonus ?? 0;
-  const atk = resolveSpellAttack(char.level, castingScore, ac, advantage, {
+  const atk = resolveSpellAttack(char, castingScore, ac, advantage, {
     disadvantage: edges.disadvantage,
     // Sundering Blow's +5 (and item bonuses) ride the flat-modifier slot.
     penalty: edges.penalty - edges.sunderingBonus - itemBonus + fixedShift,

@@ -709,6 +709,9 @@ const WornEffectSchema = z.discriminatedUnion('kind', [
     .strict(),
   z.object({ kind: z.literal('check_bonus'), bonus: z.number().int().min(1).max(5) }).strict(),
   z
+    .object({ kind: z.literal('proficiency_bonus'), bonus: z.number().int().min(1).max(3) })
+    .strict(),
+  z
     .object({
       kind: z.literal('weapon_bonus'),
       weapons: z.array(z.string().min(1).max(40)).min(1).max(6),

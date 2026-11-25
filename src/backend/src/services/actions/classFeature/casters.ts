@@ -590,7 +590,7 @@ export function handleCasterFeature(ctx: ActionContext, fid: string, option?: st
       return true;
     }
     char.turn_actions = { ...char.turn_actions, hurl_through_hell_used: true };
-    const hthDC = 8 + profBonus(char.level) + abilityMod(char.cha);
+    const hthDC = 8 + profBonus(char) + abilityMod(char.cha);
     const hthEnemy = ctx.enemy;
     const hthEnt = ctx.st.entities?.find((e) => e.id === hthEnemy.id && e.isEnemy);
     // SRD Magic Resistance (Advantage) + Legendary Resistance.

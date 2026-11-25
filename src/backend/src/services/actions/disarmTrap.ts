@@ -31,7 +31,7 @@ export const handleDisarmTrap: ActionHandler<{ type: 'disarm_trap' }> = (ctx) =>
     ) ?? false;
   // 2024 Exhaustion is a flat −2/level penalty (folded into d20TestPenalty),
   // not Disadvantage.
-  const { roll, total } = disarmTrap(char.dex, char.level, hasToolProf, d20TestPenalty(char));
+  const { roll, total } = disarmTrap(char.dex, char, hasToolProf, d20TestPenalty(char));
   const profNote = hasToolProf ? ` (tool proficiency)` : '';
   let next = char;
   let nextSt = ctx.st;

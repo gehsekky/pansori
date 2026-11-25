@@ -224,7 +224,7 @@ export function planItemCast(
     cost,
     dc: is.dc ?? loot.itemSpellDc,
     // SRD Iron Bands — Dexterity modifier + Proficiency Bonus.
-    attackBonus: is.attack === 'dex' ? abilityMod(char.dex) + profBonus(char.level) : is.attack,
+    attackBonus: is.attack === 'dex' ? abilityMod(char.dex) + profBonus(char) : is.attack,
   };
 }
 

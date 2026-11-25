@@ -717,7 +717,7 @@ export function runBuffSpell(
   if (spell.grantsBreath) {
     const breathType = action.breathType ?? 'fire';
     const dice = upcastDamage(spell, slotLevel) || spell.damage || '3d6';
-    const saveDc = dc ?? spellSaveDC(char.level, char.int);
+    const saveDc = dc ?? spellSaveDC(char, char.int);
     const granted = { damageType: breathType, dice, saveDc, sourceCasterId: char.id };
     if (isCasterTarget) {
       char.granted_breath = granted;

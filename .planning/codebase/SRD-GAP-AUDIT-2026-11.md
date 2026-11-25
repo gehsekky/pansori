@@ -627,8 +627,7 @@ Elemental Compulsion charms rather than letting you steer the Elemental; the
 Cube's Shield (a Reaction) isn't offered; the Candle burns all 4 hours at
 once and doesn't cover ability checks or the free level 1 spells; golems take
 no in-world time to build; the Bag of Devouring devours nothing yet. Still
-deferred: Ioun Stone of Mastery (Proficiency Bonus is derived from level at
-~40 sites); Iron Flask (capturing and releasing a creature); Mirror of Life
+deferred: ~~Ioun Stone of Mastery~~ (done, batch 18); Iron Flask (capturing and releasing a creature); Mirror of Life
 Trapping, Sphere of Annihilation and Talisman of the Sphere (world objects);
 Apparatus of the Crab (a vehicle); Dragon Orb (an Artifact); the random-table
 items (Mysterious Deck, Wand of Wonder, Hat of Many Spells, Bag of Beans, Deck
@@ -778,6 +777,17 @@ Simplifications:
   rather than at the end of the wearer's next turn.
 - **Lightning Spheres.** They're made only in a fight, and each is sent
   straight at its target instead of moving 30 feet per Bonus Action.
+
+**Batch 18 done 2026-11-25 — Ioun Stone of Mastery.**
+- **Proficiency Bonus from items.** `profBonus` now takes a level or a
+  character (`PbSource`). A worn `proficiency_bonus` effect adds to
+  `WornTraits.proficiencyBonus`, which `profBonus(char)` includes. Every
+  call site that read `profBonus(x.level)` now passes the character. That
+  covers weapon and spell attacks, spell, class and species save DCs,
+  proficient saves, skill and tool checks, passive Perception, Initiative
+  (Alert) and features with uses equal to the Proficiency Bonus.
+- **Ioun Stone of Mastery.** A carried stone that needs attunement and adds 1
+  to the Proficiency Bonus.
 
 ## 7. Core rules not found
 

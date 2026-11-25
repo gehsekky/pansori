@@ -81,7 +81,7 @@ export function runAoeConditionSpell(ctx: ActionContext, spell: Spell, dc: numbe
       score,
       dc,
       false,
-      char.level,
+      char,
       0,
       target.conditions ?? [],
       magicResistanceAdvantage(foe)

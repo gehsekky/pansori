@@ -80,7 +80,7 @@ export function runCombatStart(
       const d20 = wornSkillAdvantage(c, 'stealth')
         ? Math.max(rollDice('1d20'), rollDice('1d20'))
         : rollDice('1d20');
-      return sum + d20 + abilityMod(c.dex) + (prof ? profBonus(c.level) : 0);
+      return sum + d20 + abilityMod(c.dex) + (prof ? profBonus(c) : 0);
     }, 0) / Math.max(1, livingParty.length)
   );
   const enemyPassivePerc = Math.max(...enemiesForInit.map((e) => 10 + abilityMod(e.wis ?? 10)));

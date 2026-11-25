@@ -45,7 +45,7 @@ function dexterousAttacks(char: Character): boolean {
 export function unarmedStrikeDc(char: Character): number {
   const strMod = abilityMod(char.str);
   const mod = dexterousAttacks(char) ? Math.max(strMod, abilityMod(char.dex)) : strMod;
-  return 8 + mod + profBonus(char.level);
+  return 8 + mod + profBonus(char);
 }
 
 /**

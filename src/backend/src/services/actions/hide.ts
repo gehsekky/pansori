@@ -67,7 +67,7 @@ export function resolveHideAttempt(ctx: ActionContext): HideResult {
         primalKnowledgeScore(pc.char, 'stealth', pc.char.dex),
         hideDc,
         hideProf,
-        pc.char.level,
+        pc.char,
         isHeavilyEncumbered(pc.char),
         hasExpertise(pc.char, 'Stealth'),
         hasJackOfAllTrades(pc.char),

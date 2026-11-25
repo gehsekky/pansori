@@ -113,7 +113,7 @@ export function handleFighterFeature(ctx: ActionContext, fid: string): boolean {
   }
 
   if (fid === 'remarkable_athlete') {
-    ctx.narrative = `${char.name} — Remarkable Athlete: add +${Math.ceil(profBonus(char.level) / 2)} to uninvested STR/DEX/CON checks (passive).`;
+    ctx.narrative = `${char.name} — Remarkable Athlete: add +${Math.ceil(profBonus(char) / 2)} to uninvested STR/DEX/CON checks (passive).`;
     return true;
   }
 

@@ -68,7 +68,7 @@ export function applyForcedMarch(
       // Worn-gear save bonus (Cloak / Ring of Protection's +1 to all saves) —
       // folded into the effective DC, same mechanism as conditionSavingThrow.
       const dc = baseDc - wornSaveBonus(c, 'con', context.lootTable);
-      const failed = rollConditionSave('con', c.con, dc, prof, c.level, 0, c.conditions ?? []);
+      const failed = rollConditionSave('con', c.con, dc, prof, c, 0, c.conditions ?? []);
       if (!failed) return c;
       // SRD 5.2.1 Exhaustion: cumulative, and "You die if your Exhaustion level
       // is 6." Cap at 6 and kill on reaching it — for EVERY marcher, here and

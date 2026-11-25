@@ -951,7 +951,7 @@ export function checkConcentration(
   const dc = Math.min(30, Math.max(10, Math.floor(dmgTaken / 2)));
   // SRD revive penalty applies to the concentration CON save like
   // any other D20 Test. CON save proficiency adds the Proficiency Bonus.
-  const conProf = context && hasSaveProficiency(char, 'con', context) ? profBonus(char.level) : 0;
+  const conProf = context && hasSaveProficiency(char, 'con', context) ? profBonus(char) : 0;
   const conMods =
     abilityMod(char.con) + conProf - d20TestPenalty(char) + auraOfProtectionBonus(char, st);
   // SRD Eldritch Mind (Warlock invocation): Advantage on these saves.
@@ -1155,7 +1155,7 @@ export function holyNimbusRadiant(enemyId: string, st: GameState): number {
     const pEnt = st.entities?.find((e) => e.id === p.id);
     if (enemyEnt && pEnt) inRange = distanceFeet(pEnt.pos, enemyEnt.pos) <= paladinAuraRangeFt(p);
     if (!inRange) continue;
-    best = Math.max(best, abilityMod(p.cha) + profBonus(p.level));
+    best = Math.max(best, abilityMod(p.cha) + profBonus(p));
   }
   return best;
 }
@@ -1198,7 +1198,7 @@ export function applyMonsterAuras(
       const roll =
         d(20) +
         abilityMod(score) +
-        (proficient ? profBonus(updated.level) : 0) +
+        (proficient ? profBonus(updated) : 0) +
         auraOfProtectionBonus(updated, workingSt) -
         d20TestPenalty(updated);
       if (roll >= aura.save.dc) {
@@ -1401,7 +1401,7 @@ function conditionSavingThrow(
     char[effect.ability] ?? 10,
     dcAdjusted,
     proficient,
-    char.level,
+    char,
     0,
     char.conditions ?? [],
     inspirationActive || luckActive || speciesAdv || dangerSenseAdv,
@@ -1422,7 +1422,7 @@ function conditionSavingThrow(
           char[effect.ability] ?? 10,
           dcAdjusted - indomitableBonus(char),
           proficient,
-          char.level,
+          char,
           0,
           char.conditions ?? [],
           speciesAdv,
@@ -1444,7 +1444,7 @@ function conditionSavingThrow(
       char[effect.ability] ?? 10,
       dcAdjusted,
       proficient,
-      char.level,
+      char,
       0,
       char.conditions ?? [],
       speciesAdv,
@@ -1469,7 +1469,7 @@ function conditionSavingThrow(
           char[effect.ability] ?? 10,
           dcAdjusted - rollDice('1d10'),
           proficient,
-          char.level,
+          char,
           0,
           char.conditions ?? [],
           speciesAdv,
@@ -1495,7 +1495,7 @@ function conditionSavingThrow(
           char[effect.ability] ?? 10,
           dcAdjusted - rollDice('2d4'),
           proficient,
-          char.level,
+          char,
           0,
           char.conditions ?? [],
           speciesAdv,
@@ -1536,7 +1536,7 @@ function conditionSavingThrow(
         char[effect.ability] ?? 10,
         dcAdjusted,
         proficient,
-        char.level,
+        char,
         0,
         char.conditions ?? [],
         true, // Countercharm grants Advantage on the reroll
@@ -1570,7 +1570,7 @@ function conditionSavingThrow(
         char[effect.ability] ?? 10,
         dcAdjusted - indomitableBonus(char),
         proficient,
-        char.level,
+        char,
         0,
         char.conditions ?? [],
         speciesAdv,
@@ -1591,7 +1591,7 @@ function conditionSavingThrow(
           char[effect.ability] ?? 10,
           dcAdjusted,
           proficient,
-          char.level,
+          char,
           0,
           char.conditions ?? [],
           true, // Countercharm grants Advantage on the reroll
@@ -2749,7 +2749,7 @@ export function berserkOnDamage(
       c.wis ?? 10,
       15,
       hasSaveProficiency(c, 'wis', context),
-      c.level,
+      c,
       0,
       c.conditions ?? []
     );
@@ -3164,7 +3164,7 @@ export function applyAoeSaveToParty(
       score,
       dc,
       proficient,
-      origC.level,
+      origC,
       0,
       origC.conditions ?? [],
       dangerSenseAdv,
@@ -3350,7 +3350,7 @@ export function applyPetrifyLadderToParty(
       score,
       dc,
       proficient,
-      origC.level,
+      origC,
       0,
       origC.conditions ?? [],
       false,
@@ -3410,7 +3410,7 @@ export function resolvePetrifyLadder(
     score,
     dc,
     proficient,
-    char.level,
+    char,
     0,
     char.conditions ?? [],
     false,
@@ -3935,7 +3935,7 @@ export function buildInitiativeOrder(
         // SRD Alert feat — adds proficiency bonus to Initiative AND grants
         // immunity to the Surprised condition (so no Disadvantage from it).
         const isAlert = (c.feats ?? []).includes('alert');
-        const alertBonus = isAlert ? profBonus(c.level) : 0;
+        const alertBonus = isAlert ? profBonus(c) : 0;
         // SRD Barbarian Feral Instinct (L7) — Advantage on Initiative rolls —
         // or a worn Sentinel Shield.
         const feralAdv =
@@ -4504,7 +4504,7 @@ export function partyDetectsTrap(characters: Character[], trap: Trap, paceMod = 
     // SRD — Advantage on Perception (Sentinel Shield, Eyes of the Eagle) adds 5
     // to Passive Perception.
     const adv = wornSkillAdvantage(c, 'perception') ? 5 : 0;
-    return passivePerception(c.wis, c.level, proficient) + adv + paceMod >= trap.dc;
+    return passivePerception(c.wis, c, proficient) + adv + paceMod >= trap.dc;
   });
 }
 
@@ -5309,7 +5309,7 @@ export function generateChoices(state: GameState, seed: Seed, context: Context):
       ];
     }
     if (pending.kind === 'hellish_rebuke') {
-      const dc = 8 + profBonus(char.level) + abilityMod(char.cha);
+      const dc = 8 + profBonus(char) + abilityMod(char.cha);
       const isTieflingInnate =
         char.species === 'tiefling' &&
         char.level >= 3 &&
@@ -6584,7 +6584,7 @@ export function generateChoices(state: GameState, seed: Seed, context: Context):
       !char.class_resource_uses?.adrenaline_rush_used &&
       !char.turn_actions.bonus_action_used
     ) {
-      const tempHpGrant = profBonus(char.level);
+      const tempHpGrant = profBonus(char);
       choices.push({
         label: `Adrenaline Rush — bonus action Dash + ${tempHpGrant} temp HP (1/short rest)`,
         action: { type: 'use_class_feature', featureId: 'adrenaline_rush' },
@@ -6912,7 +6912,7 @@ export function generateChoices(state: GameState, seed: Seed, context: Context):
         !char.turn_actions.monk_stunning_strike_used
       ) {
         choices.push({
-          label: `Stunning Strike — once/turn after a hit, CON save DC ${8 + profBonus(char.level) + abilityMod(char.wis ?? 10)} (1 DP, ${kiLeft} left)`,
+          label: `Stunning Strike — once/turn after a hit, CON save DC ${8 + profBonus(char) + abilityMod(char.wis ?? 10)} (1 DP, ${kiLeft} left)`,
           action: { type: 'use_class_feature', featureId: 'stunning_strike' },
           kind: 'class_feature',
         });
@@ -9239,7 +9239,7 @@ function applyPcOpportunityAttacks(args: {
       weaponItem ?? undefined
     );
     const atk = resolvePlayerAttack(
-      { str: pc.str, dex: pc.dex, level: pc.level },
+      { str: pc.str, dex: pc.dex, level: pc.level, worn_traits: pc.worn_traits },
       weaponItem?.damage ?? null,
       args.enemyAc,
       weaponItem?.finesse ?? false,
@@ -9316,7 +9316,7 @@ function applyBarbarianRetaliation(args: {
     weaponItem ?? undefined
   );
   const atk = resolvePlayerAttack(
-    { str: pc.str, dex: pc.dex, level: pc.level },
+    { str: pc.str, dex: pc.dex, level: pc.level, worn_traits: pc.worn_traits },
     weaponItem?.damage ?? null,
     args.enemyAc,
     weaponItem?.finesse ?? false,
@@ -10252,8 +10252,7 @@ function resolveEnemyAoeSpell(args: {
   const struck = st.characters.filter((c) => !c.dead && victimIds.has(c.id));
   for (const c of struck) {
     const saveScore = (c[save] ?? 10) as number;
-    const saveProf =
-      args.context && hasSaveProficiency(c, save, args.context) ? profBonus(c.level) : 0;
+    const saveProf = args.context && hasSaveProficiency(c, save, args.context) ? profBonus(c) : 0;
     // Danger Sense (DEX) / Mantle of Spell Resistance — Advantage on the save.
     // Candle of Invocation — Advantage on D20 Tests in its light.
     const saveAdv =
@@ -10505,7 +10504,7 @@ export function resolveEnemySpell(args: {
     // it's skipped.
     const saveProf =
       args.context && hasSaveProficiency(target, spell.savingThrow, args.context)
-        ? profBonus(target.level)
+        ? profBonus(target)
         : 0;
     // SRD Barbarian Danger Sense (L2): Advantage on DEX saves.
     // Mantle of Spell Resistance — Advantage on saves against spells.

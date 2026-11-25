@@ -173,10 +173,20 @@ export function resolveOneAttack(
         : abilityMod(pc.char.str);
   const pactCha = pactWeapon && !shillelaghApplies && abilityMod(pc.char.cha) > normalMod;
   const atkPlayer = shillelaghApplies
-    ? { str: castScore, dex: castScore, level: pc.char.level }
+    ? { str: castScore, dex: castScore, level: pc.char.level, worn_traits: pc.char.worn_traits }
     : pactCha
-      ? { str: pc.char.cha, dex: pc.char.cha, level: pc.char.level }
-      : { str: pc.char.str, dex: pc.char.dex, level: pc.char.level };
+      ? {
+          str: pc.char.cha,
+          dex: pc.char.cha,
+          level: pc.char.level,
+          worn_traits: pc.char.worn_traits,
+        }
+      : {
+          str: pc.char.str,
+          dex: pc.char.dex,
+          level: pc.char.level,
+          worn_traits: pc.char.worn_traits,
+        };
   const atk = resolvePlayerAttack(
     atkPlayer,
     weaponDamage,
@@ -1050,7 +1060,7 @@ export function resolveOneAttack(
     if (newEnemyHp > 0 && pendingSmite.appliesCondition && pendingSmite.conditionSave) {
       const cond = pendingSmite.appliesCondition;
       const saveAbility = pendingSmite.conditionSave;
-      const smiteDc = 8 + profBonus(pc.char.level) + abilityMod(pc.char.cha);
+      const smiteDc = 8 + profBonus(pc.char) + abilityMod(pc.char.cha);
       const targetStat = ((target as unknown as Record<string, number>)[saveAbility] ??
         10) as number;
       // SRD Magic Resistance (smite spells: Advantage) + Legendary Resistance.
@@ -1087,7 +1097,7 @@ export function resolveOneAttack(
   // ── SRD Cunning Strike effect application ───────────────────────
   if (pc.char.turn_actions.cunning_strike_pending && sneakDmg > 0 && newEnemyHp > 0) {
     const csEffect = pc.char.turn_actions.cunning_strike_pending;
-    const csDc = 8 + profBonus(pc.char.level) + abilityMod(pc.char.dex);
+    const csDc = 8 + profBonus(pc.char) + abilityMod(pc.char.dex);
     updatePcActor(ctx, {
       turn_actions: { ...pc.char.turn_actions, cunning_strike_pending: undefined },
     });
@@ -1269,7 +1279,7 @@ export function resolveOneAttack(
       });
       ctx.narrative += ` ${fmt.note(`[Tactical Master: applying ${mastery.toUpperCase()}]`)}`;
     }
-    const weaponDc = 8 + profBonus(pc.char.level) + abilityMod(pc.char.str);
+    const weaponDc = 8 + profBonus(pc.char) + abilityMod(pc.char.str);
     if (mastery === 'vex') {
       const tag = `vexed_by_${pc.char.id}`;
       ctx.st = {

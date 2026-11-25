@@ -65,14 +65,14 @@ export function handleMonkFeature(ctx: ActionContext, fid: string): boolean {
     char.turn_actions = { ...char.turn_actions, bonus_action_used: true };
     const martialDie = monkLvl >= 17 ? 12 : monkLvl >= 11 ? 10 : monkLvl >= 5 ? 8 : 6;
     const isOpenHand = char.subclass === 'open_hand';
-    const monkDc = 8 + profBonus(char.level) + abilityMod(char.wis);
+    const monkDc = 8 + profBonus(char) + abilityMod(char.wis);
     // SRD Heightened Focus (L10) — Flurry of Blows makes three Unarmed Strikes.
     const flurryStrikes = hasHeightenedFocus(char) ? 3 : 2;
     let flurryNarrative = `${char.name} — Flurry of Blows (${kiPool - 1} ki remaining)!`;
     for (let i = 0; i < flurryStrikes; i++) {
       const flurryTarget = ctx.st.entities?.find((e) => e.id === ctx.enemy?.id && e.isEnemy);
       if (!ctx.enemyAlive || !flurryTarget) break;
-      const toHit = rollDice('1d20') + abilityMod(char.dex) + profBonus(char.level);
+      const toHit = rollDice('1d20') + abilityMod(char.dex) + profBonus(char);
       if (toHit >= (ctx.enemy?.ac ?? 10)) {
         const dmg = Math.max(1, rollDice(`1d${martialDie}`) + abilityMod(char.dex));
         const curHp = ctx.st.entities?.find((e) => e.id === ctx.enemy?.id && e.isEnemy)?.hp ?? 0;
@@ -317,7 +317,7 @@ export function handleMonkFeature(ctx: ActionContext, fid: string): boolean {
       ki_points: kiPool3 - 1,
     };
     char.turn_actions = { ...char.turn_actions, monk_stunning_strike_used: true };
-    const stunDC = 8 + profBonus(char.level) + abilityMod(char.wis);
+    const stunDC = 8 + profBonus(char) + abilityMod(char.wis);
     const conSave =
       rollDice('1d20') + abilityMod((ctx.enemy as unknown as Record<string, number>)['con'] ?? 10);
     // SRD Legendary Resistance — the classic answer to Stunning Strike.
@@ -508,7 +508,7 @@ export function handleMonkFeature(ctx: ActionContext, fid: string): boolean {
     }
     char.turn_actions = { ...char.turn_actions, action_used: true };
     char.quivering_palm_target = undefined;
-    const qpDC = 8 + profBonus(char.level) + abilityMod(char.wis);
+    const qpDC = 8 + profBonus(char) + abilityMod(char.wis);
     const qpSave =
       rollDice('1d20') + abilityMod((qpEnemy as unknown as Record<string, number>)?.con ?? 10);
     const qpFull = rollDice('10d12');

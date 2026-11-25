@@ -311,7 +311,7 @@ export const handleResolveReaction: ActionHandler<{
         const fullDmg = baseRoll + upcastRoll;
         const enemyData = getEnemyById(ctx.seed, rx.attackerEnemyId);
         const enemyDex = enemyData?.dex ?? 10;
-        const dc = 8 + profBonus(pc.char.level) + abilityMod(pc.char.cha);
+        const dc = 8 + profBonus(pc.char) + abilityMod(pc.char.cha);
         // SRD Magic Resistance — Advantage (damage-only save: no Legendary Resistance).
         const saveRoll =
           enemySaveD20(enemyData, true, () => rollDice('1d20')) + abilityMod(enemyDex);
@@ -378,7 +378,7 @@ export const handleResolveReaction: ActionHandler<{
         const castingAbility = (ctx.context.spellcastingAbility?.[pc.char.character_class] ??
           ctx.context.classPrimaryStats[pc.char.character_class] ??
           'int') as 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
-        const dc = spellSaveDC(pc.char.level, pc.char[castingAbility] ?? 10);
+        const dc = spellSaveDC(pc.char, pc.char[castingAbility] ?? 10);
         const enemyStat = getEnemyById(ctx.seed, rx.attackerEnemyId);
         // SRD Magic Resistance (Advantage) + Legendary Resistance.
         const conSave =

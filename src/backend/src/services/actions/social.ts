@@ -96,7 +96,7 @@ export const handleTalk: ActionHandler<{ type: 'talk'; npcId: string }> = (ctx, 
   if (attitude === 'indifferent') {
     const dc = npc.persuasionDC ?? 12;
     const chaMod = abilityMod(char.cha);
-    const roll = rollDice('1d20') + chaMod + profBonus(char.level);
+    const roll = rollDice('1d20') + chaMod + profBonus(char);
     const success = roll >= dc;
     if (success) {
       ctx.st = {
@@ -243,7 +243,7 @@ export const handleTalkResponse: ActionHandler<{
           primalKnowledgeScore(char, chk.skill, char.cha),
           chk.dc,
           hasSkillProficiency(char, chk.skill),
-          char.level,
+          char,
           false,
           hasExpertise(char, chk.skill),
           hasJackOfAllTrades(char),
@@ -621,7 +621,7 @@ export const handleInfluence: ActionHandler<{
         primalKnowledgeScore(char, skillName, char.cha),
         dc,
         hasSkillProficiency(char, skillName),
-        char.level,
+        char,
         false,
         hasExpertise(char, skillName),
         hasJackOfAllTrades(char),
@@ -749,7 +749,7 @@ export const handleStudy: ActionHandler<{
         char.int,
         dc - thaumaturgeBonus,
         hasSkillProficiency(char, skillName),
-        char.level,
+        char,
         false,
         hasExpertise(char, skillName),
         hasJackOfAllTrades(char),

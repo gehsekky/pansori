@@ -323,7 +323,7 @@ function dumpBeans(ctx: ActionContext, spell: Spell, slotNote: string): boolean 
     char.dex,
     dc,
     hasSaveProficiency(char, 'dex', ctx.context),
-    char.level,
+    char,
     0,
     char.conditions
   );
@@ -689,7 +689,7 @@ function runHat(ctx: ActionContext, action: CastAction, cast: CastHandler): void
     ctx.actor.char.int,
     dc,
     hasSkillProficiency(char, 'Arcana'),
-    char.level,
+    char,
     false,
     hasExpertise(char, 'Arcana')
   );
@@ -1203,7 +1203,7 @@ function trapInFlask(ctx: ActionContext, action: CastAction): void {
     target.wis ?? 10,
     17,
     false,
-    char.level,
+    char,
     0,
     ent?.conditions ?? [],
     before.includes(target.name) || magicResistanceAdvantage(target)
@@ -1299,7 +1299,7 @@ export function avatarOfDeath(char: Character): EnemyTemplate {
     damageType: 'slashing',
     bonusDamage: '1d8',
     bonusDamageType: 'necrotic',
-    multiattack: Math.ceil(profBonus(char.level) / 2),
+    multiattack: Math.ceil(profBonus(char) / 2),
     str: 16,
     dex: 16,
     con: 16,
@@ -1359,7 +1359,7 @@ function throwSneezingDust(ctx: ActionContext): boolean {
         pcNow.con,
         dc,
         hasSaveProficiency(pcNow, 'con', ctx.context),
-        pcNow.level,
+        pcNow,
         0,
         pcNow.conditions
       );

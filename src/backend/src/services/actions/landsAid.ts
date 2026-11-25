@@ -102,7 +102,7 @@ export const handleLandsAid: ActionHandler<{
     return { rejected: 'No enemy to target.' };
   }
   const dmgType = action.variant === 'harm_necrotic' ? 'necrotic' : 'radiant';
-  const dc = 8 + profBonus(pc.char.level) + wisMod;
+  const dc = 8 + profBonus(pc.char) + wisMod;
   const enemyCon = (enemyData as unknown as Record<string, number>)?.con ?? 10;
   // SRD Magic Resistance — Advantage (damage-only: no Legendary Resistance).
   const save = enemySaveD20(enemyData, true, () => rollDice('1d20')) + abilityMod(enemyCon);

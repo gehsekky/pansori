@@ -48,7 +48,7 @@ export function handleSpeciesFeature(ctx: ActionContext, fid: string): boolean {
         [pc.char.id]: (ctx.st.movement_used?.[pc.char.id] ?? 0) - arSpeed,
       },
     };
-    const arTemp = profBonus(pc.char.level);
+    const arTemp = profBonus(pc.char);
     const newTemp = Math.max(pc.char.temp_hp ?? 0, arTemp);
     pc.char.temp_hp = newTemp;
     pc.char.class_resource_uses = {
@@ -107,7 +107,7 @@ export function handleSpeciesFeature(ctx: ActionContext, fid: string): boolean {
       return true;
     }
     const bwDice = pc.char.level >= 17 ? 4 : pc.char.level >= 11 ? 3 : pc.char.level >= 5 ? 2 : 1;
-    const bwDC = 8 + profBonus(pc.char.level) + abilityMod(pc.char.con);
+    const bwDC = 8 + profBonus(pc.char) + abilityMod(pc.char.con);
     const bwDmgType = SRD_SPECIES.dragonborn?.resistances?.[0] ?? 'fire';
     const cone = entitiesInCone(selfEntBW.pos, targetEntBW.pos, 15, ctx.st.entities ?? []);
     const lines: string[] = [];

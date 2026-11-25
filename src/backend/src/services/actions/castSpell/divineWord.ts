@@ -110,7 +110,7 @@ export function runDivineWord(ctx: ActionContext, spell: Spell, dc: number): boo
       score,
       dc,
       false,
-      char.level,
+      char,
       0,
       conds,
       magicResistanceAdvantage(enemy)

@@ -108,7 +108,7 @@ export const handleInteractObject: ActionHandler<{
     primalKnowledgeScore(nextChar, skillName, abilityScore),
     searchDc,
     proficient,
-    nextChar.level,
+    nextChar,
     lowLightDisadv,
     hasExpertise(nextChar, skillName),
     hasJackOfAllTrades(nextChar),

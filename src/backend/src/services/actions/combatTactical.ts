@@ -232,7 +232,7 @@ export const handleTryEscapeGrapple: ActionHandler<{ type: 'try_escape_grapple' 
   // the grappled creature choose), then resolve once through skillCheck so the
   // escape gains Expertise / Jack of All Trades / Reliable Talent / Halfling
   // Lucky + the exhaustion penalty. Indomitable Might floors a STR check after.
-  const prof = profBonus(char.level);
+  const prof = profBonus(char);
   const isProf = (skill: string) => hasSkillProficiency(char, skill);
   const athProf = isProf('athletics');
   const acrProf = isProf('acrobatics');
@@ -253,7 +253,7 @@ export const handleTryEscapeGrapple: ActionHandler<{ type: 'try_escape_grapple' 
         useAthletics ? char.str : acrScore,
         grapplerRoll + 1,
         useAthletics ? athProf : acrProf,
-        char.level,
+        char,
         false,
         hasExpertise(char, escapeSkill),
         hasJackOfAllTrades(char),

@@ -101,7 +101,7 @@ export function handleClericFeature(ctx: ActionContext, fid: string): boolean {
       channel_divinity: cdUsesTU - 1,
     };
     char.turn_actions = { ...char.turn_actions, action_used: true };
-    const tuDC = 8 + profBonus(char.level) + abilityMod(char.wis);
+    const tuDC = 8 + profBonus(char) + abilityMod(char.wis);
     const selfEntTU = ctx.st.entities?.find((e) => e.id === char.id);
     // Identify undead enemies. Convention: enemy name keyword match — RAW
     // would check creature type but our enemy templates don't carry that.
@@ -191,7 +191,7 @@ export function handleClericFeature(ctx: ActionContext, fid: string): boolean {
       ...(char.class_resource_uses ?? {}),
       channel_divinity: cdUsesSU - 1,
     };
-    const suDC = 8 + profBonus(char.level) + abilityMod(char.wis);
+    const suDC = 8 + profBonus(char) + abilityMod(char.wis);
     const selfEntSU = ctx.st.entities?.find((e) => e.id === char.id);
     const undeadRegex = /skeleton|ghoul|shadow|zombie|lich|wraith|undead|crypt/i;
     const lines: string[] = [];

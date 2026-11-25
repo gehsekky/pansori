@@ -100,7 +100,7 @@ export function runSaveSpell(
     enemyScore,
     dc,
     false,
-    char.level,
+    char,
     saveCoverDexBonus,
     targetEntForCond?.conditions ?? [],
     saveAdvantage,

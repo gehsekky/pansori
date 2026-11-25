@@ -128,7 +128,7 @@ export function runPrismaticSpray(
       score,
       dc,
       false,
-      char.level,
+      char,
       cover,
       conds,
       magicResistanceAdvantage(enemy)

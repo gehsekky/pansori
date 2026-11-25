@@ -699,7 +699,7 @@ export function runPrecast(
   const dc =
     ctx.tableCast?.dc ??
     itemPlan?.dc ??
-    spellSaveDC(pc.char.level, castingScore) + innateDcBonus + robeDcBonus;
+    spellSaveDC(pc.char, castingScore) + innateDcBonus + robeDcBonus;
 
   return {
     done: false,

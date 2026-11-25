@@ -258,7 +258,7 @@ export function handlePaladinRangerBardFeature(ctx: ActionContext, fid: string):
       channel_divinity: cdLeft - 1,
     };
     char.turn_actions = { ...char.turn_actions, action_used: true };
-    const dc = 8 + profBonus(char.level) + abilityMod(char.cha);
+    const dc = 8 + profBonus(char) + abilityMod(char.cha);
     const frightened = new Set<string>();
     const lines: string[] = [];
     for (const e of targets) {
@@ -332,7 +332,7 @@ export function handlePaladinRangerBardFeature(ctx: ActionContext, fid: string):
     char.class_resource_uses = { ...(char.class_resource_uses ?? {}), holy_nimbus_used: 1 };
     // Encounter-long marker condition (like raging) — cleared by endCombatState.
     char.conditions = [...char.conditions.filter((c) => c !== 'holy_nimbus'), 'holy_nimbus'];
-    const nimbusDmg = abilityMod(char.cha) + profBonus(char.level);
+    const nimbusDmg = abilityMod(char.cha) + profBonus(char);
     ctx.narrative = `${char.name} blazes with a Holy Nimbus! Enemies that start their turn in the aura take ${nimbusDmg} radiant damage, and ${char.name} has advantage on saves forced by Fiends and Undead.`;
     return true;
   }

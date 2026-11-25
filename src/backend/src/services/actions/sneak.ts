@@ -96,7 +96,7 @@ export const handleSneak: ActionHandler<{ type: 'sneak' }> = (ctx) => {
       primalKnowledgeScore(member, 'stealth', member.dex),
       sneakDC - bardicRoll,
       proficient,
-      member.level,
+      member,
       checkDisadv,
       hasExpertise(member, 'Stealth'),
       hasJackOfAllTrades(member),

@@ -356,7 +356,7 @@ export function resolvePotion(
           t.con,
           potion.dc,
           hasSaveProficiency(t, 'con', context),
-          t.level,
+          t,
           0,
           t.conditions
         );

@@ -112,7 +112,7 @@ export const handleJump: ActionHandler<{ type: 'jump'; to: { x: number; y: numbe
       primalKnowledgeScore(nextChar, 'acrobatics', nextChar.dex),
       10,
       proficient,
-      nextChar.level,
+      nextChar,
       false,
       false,
       false,

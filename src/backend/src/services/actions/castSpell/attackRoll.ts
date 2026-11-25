@@ -53,13 +53,10 @@ export function runAttackRollSpell(
   // Same Advantage / Disadvantage as the first roll.
   let seekingNote = '';
   if (!atk.hit && ctx.metamagic?.includes('seeking')) {
-    const re = resolveSpellAttack(
-      char.level,
-      castingScore,
-      atk.ac,
-      atk.edges.advantage || innateAdv,
-      { disadvantage: atk.edges.disadvantage, penalty: atk.edges.penalty }
-    );
+    const re = resolveSpellAttack(char, castingScore, atk.ac, atk.edges.advantage || innateAdv, {
+      disadvantage: atk.edges.disadvantage,
+      penalty: atk.edges.penalty,
+    });
     atk = { ...atk, ...re, critical: re.critical || (re.hit && atk.edges.autoCritOnHit) };
     seekingNote = ' 🎯 Seeking Spell (reroll)';
   }

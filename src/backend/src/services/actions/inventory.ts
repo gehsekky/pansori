@@ -237,7 +237,7 @@ export const handleUse: ActionHandler<{
         nextChar.con,
         act.reuseExhaustionDc,
         hasSaveProficiency(nextChar, 'con', ctx.context),
-        nextChar.level,
+        nextChar,
         0,
         nextChar.conditions
       );
@@ -363,7 +363,7 @@ export const handleUse: ActionHandler<{
   } else if (itemData.type === 'consumable') {
     if (itemData.heal) {
       const hasMedicine = hasSkillProficiency(nextChar, 'medicine');
-      const healBonus = hasMedicine ? profBonus(nextChar.level) : 0;
+      const healBonus = hasMedicine ? profBonus(nextChar) : 0;
       const healed = rollDice(itemData.heal) + healBonus;
       const bonusNote = healBonus > 0 ? ` (+${healBonus} medicine)` : '';
 

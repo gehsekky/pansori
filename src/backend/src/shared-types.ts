@@ -1870,6 +1870,8 @@ export type WornEffect =
   | { kind: 'ability_increase'; ability: AbilityKey; amount: number; max: number }
   // SRD Stone of Good Luck — a flat bonus to ability checks.
   | { kind: 'check_bonus'; bonus: number }
+  // SRD Ioun Stone of Mastery — the wearer's Proficiency Bonus rises by `bonus`.
+  | { kind: 'proficiency_bonus'; bonus: number }
   // SRD Bracers of Archery — proficiency with these weapons (id substrings) and
   // a flat damage bonus with them.
   | { kind: 'weapon_bonus'; weapons: string[]; damage: number }
@@ -2052,6 +2054,8 @@ export interface WornTraits {
   clawedUnarmed?: { dice: string; damageType: string; bonus: number };
   demonBane?: boolean;
   checkBonus?: number;
+  /** Added to the Proficiency Bonus (Ioun Stone of Mastery). */
+  proficiencyBonus?: number;
   weaponBonuses?: Array<{ weapons: string[]; damage: number }>;
   unarmoredBaseAc?: number;
   spellDcBonus?: number;

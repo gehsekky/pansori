@@ -3688,7 +3688,7 @@ const WONDROUS_2: Array<[string, LootItem]> = [
       ],
     }
   ),
-  // SRD Ioun Stones. Deferred: Absorption, Greater Absorption, Mastery, Reserve.
+  // SRD Ioun Stones (Absorption, Greater Absorption and Reserve are further on).
   ...IOUN_ABILITY.map(([key, label, ab]) =>
     wondrous(
       `ioun_stone_of_${key}`,
@@ -3718,6 +3718,19 @@ const WONDROUS_2: Array<[string, LootItem]> = [
         { kind: 'initiative_advantage' },
         { kind: 'skill_advantage', skill: 'perception' },
       ],
+    }
+  ),
+  wondrous(
+    'ioun_stone_of_mastery',
+    'Ioun Stone of Mastery',
+    'Legendary',
+    'While it orbits your head, your Proficiency Bonus is 1 higher.',
+    null,
+    {
+      requiresAttunement: true,
+      carried: true,
+      weight: 0,
+      wornEffects: [{ kind: 'proficiency_bonus', bonus: 1 }],
     }
   ),
   wondrous(

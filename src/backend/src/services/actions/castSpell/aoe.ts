@@ -221,7 +221,7 @@ export function runAoeSpell(
         tScore,
         dc,
         false,
-        char.level,
+        char,
         tCover,
         targetEntCond,
         magicResistanceAdvantage(targetEnemy)
@@ -337,7 +337,7 @@ export function runAoeSpell(
           allyScore,
           allyDc,
           false,
-          char.level,
+          char,
           allyCover,
           targetChar.conditions ?? []
         );

@@ -184,8 +184,7 @@ export const handleCastSpell: ActionHandler<{
       level: slotLevel,
       dc,
       attack:
-        spellAttackBonus(pc.char.level, castingScore) +
-        (pc.char.worn_traits?.spellAttackBonus ?? 0),
+        spellAttackBonus(pc.char, castingScore) + (pc.char.worn_traits?.spellAttackBonus ?? 0),
     };
     pc.char.inventory = pc.char.inventory.map((i) =>
       i.instance_id === store.inv.instance_id
@@ -436,7 +435,12 @@ export const handleCastSpell: ActionHandler<{
     });
     const effectiveAc = spellTarget.ac + toHit.coverAcBonus;
     const atk = resolvePlayerAttack(
-      { str: castingScore, dex: castingScore, level: pc.char.level },
+      {
+        str: castingScore,
+        dex: castingScore,
+        level: pc.char.level,
+        worn_traits: pc.char.worn_traits,
+      },
       weaponDamage,
       effectiveAc,
       false,

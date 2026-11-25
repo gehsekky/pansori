@@ -160,7 +160,7 @@ export function handleBarbarianFeature(ctx: ActionContext, fid: string): boolean
     }
     char.turn_actions = { ...char.turn_actions, bonus_action_used: true };
     const frTarget = ctx.livingEnemiesInRoom[0] ?? ctx.enemy;
-    const frToHit = rollDice('1d20') + abilityMod(char.str) + profBonus(char.level);
+    const frToHit = rollDice('1d20') + abilityMod(char.str) + profBonus(char);
     if (frToHit >= (frTarget.ac ?? 10)) {
       const dmgDice = frWeapon?.damage ?? '1d4';
       const frDmg = Math.max(
@@ -252,7 +252,7 @@ export function handleBarbarianFeature(ctx: ActionContext, fid: string): boolean
       ipUsed === 0
         ? { ...(char.class_resource_uses ?? {}), intimidating_presence_used: 1 }
         : { ...(char.class_resource_uses ?? {}), rage_uses: rageLeft - 1 };
-    const ipDC = 8 + abilityMod(char.str) + profBonus(char.level);
+    const ipDC = 8 + abilityMod(char.str) + profBonus(char);
     const selfEntIP = ctx.st.entities?.find((e) => e.id === char.id);
     const frightenedIds: string[] = [];
     const ipLines: string[] = [];

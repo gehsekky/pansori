@@ -190,9 +190,20 @@ export function canReact(char: {
   return true;
 }
 
-// SRD proficiency bonus table
-export function profBonus(level: number | undefined): number {
-  return Math.ceil((level ?? 1) / 4) + 1;
+/**
+ * Whose Proficiency Bonus: a bare level, or a character (whose worn items can
+ * raise it — SRD Ioun Stone of Mastery).
+ */
+export type PbSource =
+  | number
+  | undefined
+  | { level?: number; worn_traits?: { proficiencyBonus?: number } };
+
+// SRD proficiency bonus table (+ any worn item's increase).
+export function profBonus(src: PbSource): number {
+  const level = typeof src === 'object' ? src.level : src;
+  const extra = typeof src === 'object' ? (src.worn_traits?.proficiencyBonus ?? 0) : 0;
+  return Math.ceil((level ?? 1) / 4) + 1 + extra;
 }
 
 // ─── Combat state ─────────────────────────────────────────────────────────────
@@ -257,6 +268,7 @@ interface PlayerStats {
   str: number;
   dex: number;
   level: number;
+  worn_traits?: { proficiencyBonus?: number };
 }
 
 interface AttackResult {
@@ -302,7 +314,7 @@ export function resolvePlayerAttack(
   const dexMod = abilityMod(player.dex);
   const atkMod = ranged ? dexMod : finesse ? Math.max(strMod, dexMod) : strMod;
   const atkStat: 'STR' | 'DEX' = ranged ? 'DEX' : finesse && dexMod > strMod ? 'DEX' : 'STR';
-  const prof = weaponProficient ? profBonus(player.level) : 0;
+  const prof = weaponProficient ? profBonus(player) : 0;
   let roll: number;
   if (forceRoll1 !== undefined) {
     // Reroll path — must use the forced value, no adv/disadv, no
@@ -390,7 +402,7 @@ export function resolveOffHandAttack(
   const dexMod = abilityMod(player.dex);
   const atkMod = ranged ? dexMod : finesse ? Math.max(strMod, dexMod) : strMod;
   const atkStat: 'STR' | 'DEX' = ranged ? 'DEX' : finesse && dexMod > strMod ? 'DEX' : 'STR';
-  const prof = weaponProficient ? profBonus(player.level) : 0;
+  const prof = weaponProficient ? profBonus(player) : 0;
   const roll1 = d(20);
   const netAdv = advantage && !disadvantage;
   const netDisadv = disadvantage && !advantage;
@@ -670,7 +682,7 @@ export function rollConditionSave(
   score: number,
   dc: number,
   proficient = false,
-  level = 1,
+  level: PbSource = 1,
   coverDexBonus = 0,
   targetConditions: string[] = [],
   advantage = false,
@@ -837,7 +849,7 @@ export function passivePerceptionDcInLight(
 // SRD 5.2.1 / 5e DMG ch.5: compare passive score to trap DC; meet/exceed = spotted before triggering.
 export function passivePerception(
   wisdom: number,
-  level: number,
+  level: PbSource,
   perceptionProficient: boolean
 ): number {
   return 10 + abilityMod(wisdom) + (perceptionProficient ? profBonus(level) : 0);
@@ -846,7 +858,7 @@ export function passivePerception(
 // Disarm trap: DEX check + profBonus if character has Thieves' Tools or Hacking Tools proficiency
 export function disarmTrap(
   dexterity: number,
-  level: number,
+  level: PbSource,
   toolProficient: boolean,
   reviveD20Pen = 0
 ): { roll: number; total: number; success: boolean } {
@@ -865,7 +877,7 @@ export function skillCheck(
   abilityScore: number,
   dc: number,
   proficient = false,
-  level = 1,
+  level: PbSource = 1,
   disadvantage = false,
   expertise = false,
   jackOfAllTrades = false,
@@ -1132,12 +1144,12 @@ export function spellSlotsForClassLevel(cls: string, level: number): Record<numb
 // ─── Spell helpers ────────────────────────────────────────────────────────────
 
 // Spell attack bonus = proficiency + spellcasting ability modifier (SRD)
-export function spellAttackBonus(level: number, castingAbilityScore: number): number {
+export function spellAttackBonus(level: PbSource, castingAbilityScore: number): number {
   return profBonus(level) + abilityMod(castingAbilityScore);
 }
 
 // Spell save DC = 8 + proficiency + spellcasting ability modifier (SRD)
-export function spellSaveDC(level: number, castingAbilityScore: number): number {
+export function spellSaveDC(level: PbSource, castingAbilityScore: number): number {
   return 8 + profBonus(level) + abilityMod(castingAbilityScore);
 }
 
@@ -1146,7 +1158,7 @@ export function spellSaveDC(level: number, castingAbilityScore: number): number 
 // Sorcery); both together cancel. `penalty` is the flat d20 Test penalty
 // (Exhaustion, Raise Dead).
 export function resolveSpellAttack(
-  level: number,
+  level: PbSource,
   castingAbilityScore: number,
   enemyAc: number,
   advantage = false,

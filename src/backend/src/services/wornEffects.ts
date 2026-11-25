@@ -125,6 +125,8 @@ export function deriveWornTraits(char: Character, lootTable: LootItem[]): WornTr
     else if (e.kind === 'spell_save_advantage') t.spellSaveAdvantage = true;
     else if (e.kind === 'no_crits') t.critImmune = true;
     else if (e.kind === 'check_bonus') t.checkBonus = (t.checkBonus ?? 0) + e.bonus;
+    else if (e.kind === 'proficiency_bonus')
+      t.proficiencyBonus = (t.proficiencyBonus ?? 0) + e.bonus;
     else if (e.kind === 'weapon_bonus') {
       (t.weaponBonuses ??= []).push({ weapons: e.weapons, damage: e.damage });
     } else if (e.kind === 'unarmored_base_ac') {

@@ -97,7 +97,7 @@ export const handleTwoWeaponAttack: ActionHandler<{
   const disadv = condDisadv || !armorProf || grappledDisadv;
   const offhandMagicBonus = offhandLoot.magicBonus ?? 0;
   const atk = resolveOffHandAttack(
-    { str: pc.char.str, dex: pc.char.dex, level: pc.char.level },
+    { str: pc.char.str, dex: pc.char.dex, level: pc.char.level, worn_traits: pc.char.worn_traits },
     offhandLoot.damage,
     enemyInRoom.ac,
     offhandLoot.finesse ?? false,
