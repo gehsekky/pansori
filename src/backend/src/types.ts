@@ -1035,6 +1035,8 @@ export interface Spell {
     | 'iron_flask_trap'
     | 'iron_flask_release'
     | 'pipes_of_the_sewers'
+    | 'mirror_activate'
+    | 'mirror_free'
     | 'sneezing_dust'
     | 'scintillating_colors'
     | 'lightning_spheres'

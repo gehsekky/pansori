@@ -784,6 +784,26 @@ export const ITEM_POWERS: Record<string, Spell> = {
     rangeKind: 'self',
     desc: 'Pull the stopper and let the trapped creature out. It obeys you for a while, then goes its own way.',
   }),
+  // SRD Mirror of Life Trapping — trap the foes that meet its reflection, or
+  // free a prisoner.
+  mirror_activate: power({
+    id: 'mirror_activate',
+    name: 'Activate the Mirror',
+    level: 1,
+    itemEffect: 'mirror_activate',
+    targetType: 'self',
+    rangeKind: 'self',
+    desc: 'Set up the mirror and speak its command word: each foe within 30 feet that sees its reflection makes a DC 15 Charisma saving throw or is trapped in one of its twelve cells. Constructs are unaffected.',
+  }),
+  mirror_free: power({
+    id: 'mirror_free',
+    name: 'Free a Prisoner',
+    level: 1,
+    itemEffect: 'mirror_free',
+    targetType: 'self',
+    rangeKind: 'self',
+    desc: "Speak the mirror's second command word to let the last creature it caught step out.",
+  }),
   // SRD Pipes of the Sewers — play them and spend a charge to call a Swarm of
   // Rats; it must resist the music (DC 15 Wisdom) or obey you.
   pipes_of_the_sewers: power({

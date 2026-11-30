@@ -627,8 +627,8 @@ Elemental Compulsion charms rather than letting you steer the Elemental; the
 Cube's Shield (a Reaction) isn't offered; the Candle burns all 4 hours at
 once and doesn't cover ability checks or the free level 1 spells; golems take
 no in-world time to build; the Bag of Devouring devours nothing yet. Still
-deferred: ~~Ioun Stone of Mastery~~ (done, batch 18); Iron Flask (capturing and releasing a creature); Mirror of Life
-Trapping, Sphere of Annihilation and Talisman of the Sphere (world objects);
+deferred: ~~Ioun Stone of Mastery~~ (done, batch 18); Iron Flask (capturing and releasing a creature); ~~Mirror of Life
+Trapping~~ (done, batch 19), Sphere of Annihilation and Talisman of the Sphere (world objects);
 Apparatus of the Crab (a vehicle); Dragon Orb (an Artifact); the random-table
 items (Mysterious Deck, Wand of Wonder, Hat of Many Spells, Bag of Beans, Deck
 of Illusions, Robe of Useful Items) alongside the batch 9–10 deferrals.
@@ -788,6 +788,30 @@ Simplifications:
   (Alert) and features with uses equal to the Proficiency Bonus.
 - **Ioun Stone of Mastery.** A carried stone that needs attunement and adds 1
   to the Proficiency Bonus.
+
+**Batch 19 done 2026-11-30 — Mirror of Life Trapping.**
+- **Activate.** A Magic action, in a fight only. Each foe within 30 feet that
+  isn't Blinded makes a DC 15 Charisma save (Magic Resistance and Legendary
+  Resistance apply). Constructs always succeed. A trapped foe leaves the fight
+  as if defeated, with XP shared, the same as the Iron Flask (whose capture
+  step is now the shared `captureFoe`). Prisoners are kept on the item
+  (`mirror_cells`, up to 12). A 13th prisoner frees a random older one.
+- **Free.** The second command word lets the latest prisoner out.
+
+Simplifications:
+- **No wall.** The mirror is set up beside the user instead of hung on a wall.
+- **One sweep.** Each activation sweeps once instead of the mirror staying
+  active.
+- **Who it catches.** Party members avert their eyes, and no foe knows the
+  mirror's nature (no Advantage on the save).
+- **Freed prisoners.** A freed creature flees instead of staying.
+- **Left out.** The glass (AC 11, 10 HP) can't be shattered, and talking with
+  a prisoner is left to the table.
+
+Still deferred: Sphere of Annihilation and Talisman of the Sphere. They need a
+placed, persistent room hazard that carries across fights (rooms have only
+campaign-authored search objects today). Also deferred: Apparatus of the Crab
+and the Dragon Orb.
 
 ## 7. Core rules not found
 

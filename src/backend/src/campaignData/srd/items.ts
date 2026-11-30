@@ -5748,6 +5748,22 @@ const RANDOM_ITEMS: Array<[string, LootItem]> = [
       itemSpells: [sp('iron_flask_trap', 0), sp('iron_flask_release', 0)],
     }
   ),
+  // SRD Mirror of Life Trapping (Very Rare). Simplifications: it's set up beside
+  // you, sweeps once per activation, and only in a fight; a trapped creature
+  // counts as defeated; a freed one flees; its AC 11 / 10 HP glass can't be
+  // shattered, and talking with a prisoner is left to the table.
+  wondrous(
+    'mirror_of_life_trapping',
+    'Mirror of Life Trapping',
+    'Very Rare',
+    'A heavy 4-foot mirror. Speak its command word and each creature within 30 feet that sees its reflection makes a DC 15 Charisma saving throw or is trapped in one of its twelve extradimensional cells (Constructs always succeed). When every cell is full, a random prisoner is let go to make room. A second command word frees a prisoner.',
+    null,
+    {
+      weight: 50,
+      castWhileCarried: true,
+      itemSpells: [sp('mirror_activate', 0), sp('mirror_free', 0)],
+    }
+  ),
   // Simplification: one swarm per Magic action (not 1–3 at once), only in a
   // fight; a swayed swarm stays loyal until the battle ends (you needn't keep
   // playing), and rats ignore you until they're hurt.

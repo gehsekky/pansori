@@ -106,6 +106,12 @@ export function runItemEffect(
     case 'pipes_of_the_sewers':
       playPipes(ctx);
       return true;
+    case 'mirror_activate':
+      activateMirror(ctx, action);
+      return true;
+    case 'mirror_free':
+      freeFromMirror(ctx, action);
+      return true;
     case 'sneezing_dust':
       return throwSneezingDust(ctx);
     case 'scintillating_colors':
@@ -592,6 +598,12 @@ export function itemEffectBlocker(
     }
     case 'iron_flask_release':
       return flaskContents(usedItem(ctx, action)) ? null : 'The flask is empty.';
+    case 'mirror_activate':
+      return ctx.st.combat_active
+        ? null
+        : 'No creature here would meet its reflection — the mirror is only worth raising in a fight.';
+    case 'mirror_free':
+      return mirrorPrisoners(usedItem(ctx, action)).length ? null : 'The mirror holds no one.';
     case 'lightning_spheres':
       return ctx.st.combat_active ? null : 'Lightning Spheres are only worth making in a fight.';
     case 'lightning_sphere':
@@ -623,6 +635,10 @@ export function itemEffectHidden(
       return !!flaskContents(inv);
     case 'iron_flask_release':
       return !flaskContents(inv);
+    case 'mirror_activate':
+      return !combat;
+    case 'mirror_free':
+      return mirrorPrisoners(inv).length === 0;
     case 'lightning_spheres':
       return !combat;
     case 'lightning_sphere':
@@ -1224,14 +1240,113 @@ function trapInFlask(ctx: ActionContext, action: CastAction): void {
     } satisfies FlaskCreature,
     flask_trapped: [...new Set([...before, target.name])],
   });
-  const split = splitEncounterXp(ctx.st, char.id, target.xp ?? 0);
+  const share = captureFoe(ctx, target);
+  ctx.narrative = `${lead} — it fails its DC 17 Wisdom save and is dragged, howling, into the flask (+${share} XP).`;
+  endFightIfCleared(ctx);
+}
+
+/**
+ * A foe an item imprisons leaves the fight as if defeated: its XP is shared as
+ * for a kill. Returns the acting PC's share.
+ */
+function captureFoe(ctx: ActionContext, target: Enemy): number {
+  if (ctx.actor.kind !== 'pc') return 0;
+  const split = splitEncounterXp(ctx.st, ctx.actor.char.id, target.xp ?? 0);
   ctx.st = removeCombatant(split.st, target.id);
   ctx.st.enemies_killed = [...ctx.st.enemies_killed, target.id];
   updatePcActor(ctx, { xp: (ctx.actor.char.xp ?? 0) + split.share });
-  ctx.narrative = `${lead} — it fails its DC 17 Wisdom save and is dragged, howling, into the flask (+${split.share} XP).`;
+  return split.share;
+}
+
+function endFightIfCleared(ctx: ActionContext): void {
   if (ctx.st.combat_active && isRoomCleared(ctx.st, ctx.seed, ctx.st.current_room)) {
     ctx.st = endCombatState(ctx.st);
   }
+}
+
+// ── Mirror of Life Trapping ─────────────────────────────────────────────────
+
+/** SRD Mirror of Life Trapping — twelve extradimensional cells. */
+export const MIRROR_CELLS = 12;
+
+/** Who the mirror holds, oldest first (each kept by name and stat block). */
+export function mirrorPrisoners(inv: InventoryItem | undefined): Omit<Enemy, 'id'>[] {
+  return Array.isArray(inv?.mirror_cells) ? (inv.mirror_cells as Omit<Enemy, 'id'>[]) : [];
+}
+
+/**
+ * SRD Mirror of Life Trapping — activated, every creature other than the user
+ * that sees its reflection within 30 feet makes a DC 15 Charisma saving throw
+ * or is trapped in one of the twelve cells; Constructs always succeed. A full
+ * mirror lets a random prisoner go to make room.
+ *
+ * Simplifications: the mirror is set up beside the user (no wall needed), and
+ * each activation sweeps the foes in sight once rather than staying active.
+ * Party members avert their eyes, and no foe knows the mirror's nature.
+ */
+function activateMirror(ctx: ActionContext, action: CastAction): void {
+  if (ctx.actor.kind !== 'pc') return;
+  const { char } = ctx.actor;
+  const inv = usedItem(ctx, action);
+  if (!inv) return;
+  const me = ctx.st.entities?.find((e) => e.id === char.id);
+  const cells = [...mirrorPrisoners(inv)];
+  const parts: string[] = [];
+  let xp = 0;
+  for (const foe of ctx.livingEnemiesInRoom) {
+    const ent = ctx.st.entities?.find((e) => e.id === foe.id && e.isEnemy);
+    if (!ent || ent.hp <= 0 || !me || distanceFeet(me.pos, ent.pos) > 30) continue;
+    if (ent.conditions.includes('blinded')) continue; // it can't see its reflection
+    if (foe.creatureType === 'construct') {
+      parts.push(`${foe.name}: unmoved (a Construct).`);
+      continue;
+    }
+    const failedRoll = rollConditionSave(
+      'cha',
+      foe.cha ?? 10,
+      15,
+      false,
+      char,
+      0,
+      ent.conditions,
+      magicResistanceAdvantage(foe)
+    );
+    if (!legendaryResistInto(ctx, foe, failedRoll)) {
+      parts.push(`${foe.name}: saves.`);
+      continue;
+    }
+    const { id: _id, ...prisoner } = foe;
+    void _id;
+    xp += captureFoe(ctx, foe);
+    cells.push(prisoner);
+    parts.push(`${foe.name}: trapped!`);
+    if (cells.length > MIRROR_CELLS) {
+      const out = cells.splice(Math.floor(Math.random() * (cells.length - 1)), 1)[0];
+      parts.push(
+        `The full mirror lets the ${out.name} go to make room; it stumbles out and flees.`
+      );
+    }
+  }
+  patchItem(ctx, inv.instance_id, { mirror_cells: cells });
+  const lead = `${char.name} props up the Mirror of Life Trapping and speaks its command word. Its glass ripples`;
+  ctx.narrative = parts.length
+    ? `${lead}: every foe within 30 feet that meets its reflection makes a DC 15 Charisma save. ${parts.join(' ')}${xp ? ` (+${xp} XP)` : ''}`
+    : `${lead}, but no foe within 30 feet meets its reflection.`;
+  endFightIfCleared(ctx);
+}
+
+/**
+ * SRD Mirror of Life Trapping — a second command word frees one prisoner.
+ * Simplification: it's the latest one caught, and it flees rather than stay.
+ */
+function freeFromMirror(ctx: ActionContext, action: CastAction): void {
+  if (ctx.actor.kind !== 'pc') return;
+  const inv = usedItem(ctx, action);
+  const cells = [...mirrorPrisoners(inv)];
+  const out = cells.pop();
+  if (!inv || !out) return;
+  patchItem(ctx, inv.instance_id, { mirror_cells: cells });
+  ctx.narrative = `${ctx.actor.char.name} speaks the mirror's second command word. The ${out.name} steps out of the glass, blinking, and hurries away. (${cells.length} of ${MIRROR_CELLS} cells still occupied.)`;
 }
 
 /** SRD Iron Flask — the creature inside comes out and obeys its releaser. */
