@@ -29,6 +29,7 @@
 // and lets the ladder restart safely.
 
 import type { GameState } from '../types.js';
+import { SRD_ITEMS } from '../campaignData/srd/items.js';
 
 /**
  * Current `GameState` schema version.
@@ -43,8 +44,10 @@ import type { GameState } from '../types.js';
  * - **v2** — the in-game clock: legacy `world_day` (int) + `world_hour`
  *   (float) collapse into a single `world_minute` (int). See
  *   `migrateV1ToV2`.
+ * - **v3** — ammunition weighs per piece (a bundle of 20 Arrows is 1 lb), so
+ *   carried SRD ammunition takes its catalog weight. See `migrateV2ToV3`.
  */
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 /**
  * Apply schema migrations to bring `state` from its declared version
@@ -71,6 +74,9 @@ export function applyStateMigrations(state: GameState): GameState {
   }
   if (from < 2) {
     working = migrateV1ToV2(working);
+  }
+  if (from < 3) {
+    working = migrateV2ToV3(working);
   }
   return { ...working, schemaVersion: CURRENT_SCHEMA_VERSION };
 }
@@ -102,4 +108,25 @@ function migrateV1ToV2(state: GameState): GameState {
   // SRD: 1 day = 1440 min; baseline Day 1 08:00 = 480 min.
   const world_minute = ((world_day ?? 1) - 1) * 1440 + Math.round((world_hour ?? 0) * 60) + 480;
   return { ...rest, world_minute };
+}
+
+/**
+ * v2 → v3: ammunition used to carry its bundle weight on every piece (20 Arrows
+ * weighed 20 lb). Carried SRD ammunition (quiver-slot items in the catalog)
+ * takes the catalog's per-piece weight. Pure + idempotent.
+ */
+function migrateV2ToV3(state: GameState): GameState {
+  if (!state.characters) return state;
+  return {
+    ...state,
+    characters: state.characters.map((c) => ({
+      ...c,
+      inventory: (c.inventory ?? []).map((i) => {
+        const cat = SRD_ITEMS[i.id];
+        return cat?.slot === 'quiver' && typeof cat.weight === 'number'
+          ? { ...i, weight: cat.weight }
+          : i;
+      }),
+    })),
+  };
 }

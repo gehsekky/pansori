@@ -75,3 +75,29 @@ describe('v1 → v2 clock migration (world_day/world_hour → world_minute)', ()
     expect(clock(twice).world_minute).toBe(1000);
   });
 });
+
+describe('v2 → v3 ammunition weight', () => {
+  const pack = (weight: number) =>
+    ({
+      ...makeState(),
+      schemaVersion: 2,
+      characters: [
+        {
+          ...makeState().characters[0],
+          inventory: [
+            { id: 'arrows', instance_id: 'a', name: 'Arrows', weight, count: 17 },
+            { id: 'rope', instance_id: 'r', name: 'Rope', weight: 5 },
+          ],
+        },
+      ],
+    }) as unknown as GameState;
+
+  it('carried SRD ammunition takes its per-piece catalog weight; other gear is untouched', () => {
+    const inv = applyStateMigrations(pack(1)).characters[0].inventory as {
+      weight?: number;
+      count?: number;
+    }[];
+    expect(inv[0]).toMatchObject({ weight: 0.05, count: 17 });
+    expect(inv[1].weight).toBe(5);
+  });
+});

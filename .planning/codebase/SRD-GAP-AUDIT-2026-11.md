@@ -593,9 +593,8 @@ revealing Invisible creatures to anyone but its bearer aren't modeled; Gloves
 of Thievery have no effect yet (nothing rolls Sleight of Hand); escape checks
 (Rope of Entanglement, Iron Bands) run as end-of-turn saves, and Iron Bands
 aren't destroyed by a successful escape; dusts, glue, solvent and pigments
-come in fixed amounts; the Well of Many Worlds recharges at dawn. Known issue
-(not fixed): ammunition bundles weigh their per-bundle weight per piece, so
-20 Arrows count 20 pounds instead of 1.
+come in fixed amounts; the Well of Many Worlds recharges at dawn. ~~Known issue: ammunition bundles weigh their per-bundle weight per piece, so
+20 Arrows count 20 pounds instead of 1.~~ (fixed, batch 20)
 
 **Batch 12 done 2026-11-20 — unique items.** New machinery: enemy spells can
 be canceled before they resolve (`LootItem.absorbSpells`, auto-resolved with
@@ -812,6 +811,15 @@ Still deferred: Sphere of Annihilation and Talisman of the Sphere. They need a
 placed, persistent room hazard that carries across fights (rooms have only
 campaign-authored search objects today). Also deferred: Apparatus of the Crab
 and the Dragon Orb.
+
+**Batch 20 done 2026-11-30 — ammunition weight.** Ammunition `weight` is now
+per piece, from the SRD Ammunition table. Arrows weigh 0.05 lb each (20 for
+1 lb), Bolts and Sling Bullets 0.075 (20 for 1½ lb), Needles 0.02 (50 for
+1 lb) and Firearm Bullets 0.2. Firearm Bullets now come in bundles of 10, not
+20. Magic +N and slaying ammunition inherit the per-piece weight. A
+state-schema v3 migration gives carried SRD ammunition its catalog weight.
+The inventory tooltip shows a stack's total weight. Bundle prices are
+unchanged (Sling Bullets still cost 1 GP rather than 4 CP).
 
 ## 7. Core rules not found
 

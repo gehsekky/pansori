@@ -1552,12 +1552,14 @@ export const BASE_ITEMS: Record<string, LootItem> = {
   // 0 it's removed and the quiver slot cleared. Each id contains the substring
   // the weapon→ammo map keys on (arrow / bolt / sling_bullet / needle /
   // firearm_bullet) so the right ammo is matched to the right weapon.
+  // SRD Ammunition table: `weight` is per piece (a bundle of 20 Arrows weighs
+  // 1 lb), so a stack weighs weight × count however many are left.
   arrows: {
     id: 'arrows',
     value: 1,
     name: 'Arrows',
     desc: 'A bundle of arrows for a shortbow or longbow.',
-    weight: 1,
+    weight: 0.05,
     type: 'misc',
     slot: 'quiver',
     damage: null,
@@ -1572,7 +1574,7 @@ export const BASE_ITEMS: Record<string, LootItem> = {
     value: 1,
     name: 'Crossbow Bolts',
     desc: 'A case of bolts for a hand, light, or heavy crossbow.',
-    weight: 1,
+    weight: 0.075,
     type: 'misc',
     slot: 'quiver',
     damage: null,
@@ -1587,7 +1589,7 @@ export const BASE_ITEMS: Record<string, LootItem> = {
     value: 1,
     name: 'Sling Bullets',
     desc: 'A pouch of lead bullets for a sling.',
-    weight: 1,
+    weight: 0.075,
     type: 'misc',
     slot: 'quiver',
     damage: null,
@@ -1602,7 +1604,7 @@ export const BASE_ITEMS: Record<string, LootItem> = {
     value: 1,
     name: 'Blowgun Needles',
     desc: 'A tin of needles for a blowgun.',
-    weight: 1,
+    weight: 0.02,
     type: 'misc',
     slot: 'quiver',
     damage: null,
@@ -1617,7 +1619,7 @@ export const BASE_ITEMS: Record<string, LootItem> = {
     value: 3,
     name: 'Firearm Bullets',
     desc: 'A pouch of bullets for a musket or pistol.',
-    weight: 2,
+    weight: 0.2,
     type: 'misc',
     slot: 'quiver',
     damage: null,
@@ -1625,7 +1627,7 @@ export const BASE_ITEMS: Record<string, LootItem> = {
     heal: null,
     effect: null,
     aliases: ['firearm bullets', 'firearm bullet', 'gun bullets'],
-    count: 20,
+    count: 10,
   },
 
   // ─── Magic items ─────────────────────────────────────────────────────────────

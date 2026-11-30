@@ -116,7 +116,8 @@ function ItemDetails({
       </div>
       {damage && <div>Damage: {damage}</div>}
       {ac != null && <div>AC: {ac}</div>}
-      {w > 0 && <div>Weight: {w} lb</div>}
+      {/* Stacked items (ammunition) weigh per piece; show the whole stack. */}
+      {w > 0 && <div>Weight: {Math.round(w * count * 100) / 100} lb</div>}
       {count > 1 && <div>Quantity: ×{count}</div>}
       {desc && <div style={{ marginTop: 4 }}>{desc}</div>}
     </>
