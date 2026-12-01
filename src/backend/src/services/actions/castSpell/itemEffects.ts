@@ -1249,7 +1249,7 @@ function trapInFlask(ctx: ActionContext, action: CastAction): void {
  * A foe an item imprisons leaves the fight as if defeated: its XP is shared as
  * for a kill. Returns the acting PC's share.
  */
-function captureFoe(ctx: ActionContext, target: Enemy): number {
+export function captureFoe(ctx: ActionContext, target: Enemy): number {
   if (ctx.actor.kind !== 'pc') return 0;
   const split = splitEncounterXp(ctx.st, ctx.actor.char.id, target.xp ?? 0);
   ctx.st = removeCombatant(split.st, target.id);
@@ -1258,7 +1258,7 @@ function captureFoe(ctx: ActionContext, target: Enemy): number {
   return split.share;
 }
 
-function endFightIfCleared(ctx: ActionContext): void {
+export function endFightIfCleared(ctx: ActionContext): void {
   if (ctx.st.combat_active && isRoomCleared(ctx.st, ctx.seed, ctx.st.current_room)) {
     ctx.st = endCombatState(ctx.st);
   }

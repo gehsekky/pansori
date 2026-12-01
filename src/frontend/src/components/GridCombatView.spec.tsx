@@ -219,3 +219,35 @@ describe('GridCombatView — enemy token glyphs', () => {
     expect(container.firstChild).toBeNull();
   });
 });
+
+describe('GridCombatView — Sphere of Annihilation', () => {
+  const withSphere = (moved?: { x: number; y: number }) => {
+    const { state, seed } = build({ pcPos: { x: 0, y: 0 }, enemyPos: { x: 5, y: 0 } });
+    seed.rooms[0].objects = [
+      {
+        id: 'orb',
+        name: 'Sphere',
+        desc: '',
+        interactText: '',
+        pos: { x: 2, y: 1 },
+        sphereOfAnnihilation: true,
+      },
+    ];
+    if (moved) state.annihilation_spheres = { [ROOM]: { pos: moved } };
+    return { state, seed };
+  };
+
+  it('draws the sphere at its authored cell, named for screen readers', () => {
+    const { state, seed } = withSphere();
+    const { container } = render(<GridCombatView state={state} seed={seed} />);
+    expect(cell(container, 2, 1).getAttribute('aria-label')).toContain('Sphere of Annihilation');
+    expect(container.querySelectorAll('[data-testid="annihilation-sphere"]')).toHaveLength(1);
+  });
+
+  it('follows the sphere once it has been driven elsewhere', () => {
+    const { state, seed } = withSphere({ x: 4, y: 2 });
+    const { container } = render(<GridCombatView state={state} seed={seed} />);
+    expect(cell(container, 4, 2).getAttribute('aria-label')).toContain('Sphere of Annihilation');
+    expect(cell(container, 2, 1).getAttribute('aria-label')).not.toContain('Sphere');
+  });
+});

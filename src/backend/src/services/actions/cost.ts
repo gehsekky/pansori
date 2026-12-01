@@ -139,6 +139,10 @@ export const ACTION_COSTS: Record<StructuredAction['type'], ActionCost> = {
   // RE-4 — move_zone self-manages its cost (bonus action OR action per the
   // spell's zoneMoveCost), so the dispatcher leaves the economy to the handler.
   move_zone: 'managed',
+  // SRD Sphere of Annihilation — seizing is a Magic action; driving it is a
+  // Bonus Action (the Talisman's move a Magic action). Each handler pays its own.
+  sphere_control: 'managed',
+  sphere_move: 'managed',
   // RE-4 — recurring_spell_attack self-manages its cost (bonus action for
   // Spiritual Weapon, action for Vampiric Touch).
   recurring_spell_attack: 'managed',

@@ -627,7 +627,7 @@ Cube's Shield (a Reaction) isn't offered; the Candle burns all 4 hours at
 once and doesn't cover ability checks or the free level 1 spells; golems take
 no in-world time to build; the Bag of Devouring devours nothing yet. Still
 deferred: ~~Ioun Stone of Mastery~~ (done, batch 18); Iron Flask (capturing and releasing a creature); ~~Mirror of Life
-Trapping~~ (done, batch 19), Sphere of Annihilation and Talisman of the Sphere (world objects);
+Trapping~~ (done, batch 19), ~~Sphere of Annihilation and Talisman of the Sphere~~ (done, batch 21);
 Apparatus of the Crab (a vehicle); Dragon Orb (an Artifact); the random-table
 items (Mysterious Deck, Wand of Wonder, Hat of Many Spells, Bag of Beans, Deck
 of Illusions, Robe of Useful Items) alongside the batch 9–10 deferrals.
@@ -820,6 +820,36 @@ per piece, from the SRD Ammunition table. Arrows weigh 0.05 lb each (20 for
 state-schema v3 migration gives carried SRD ammunition its catalog weight.
 The inventory tooltip shows a stack's total weight. Bundle prices are
 unchanged (Sling Bullets still cost 1 GP rather than 4 CP).
+
+**Batch 21 done 2026-12-01 — Sphere of Annihilation and Talisman of the
+Sphere.** A campaign places a sphere as a room object with
+`sphereOfAnnihilation` and a `pos` (the region editor's object row has a
+checkbox for it). Its current cell is tracked per room in
+`GameState.annihilation_spheres`.
+- **Seize it.** A Magic action, within 60 feet, in a fight: a DC 25
+  Intelligence (Arcana) check. Success gives control for that round. Failure
+  pulls the sphere 10 feet toward the user.
+- **Drive it.** A Bonus Action while in control moves it up to 5 × the Int
+  modifier feet (minimum 5) toward a chosen foe, in a straight line. The first
+  creature in its path, friend or foe, makes a DC 19 Dexterity save or takes
+  8d10 Force damage. A foe reduced to 0 Hit Points is obliterated (it counts
+  as defeated, with XP shared); a PC is killed outright. The sphere moves into
+  an obliterated creature's square; otherwise it stops beside the creature.
+- **Talisman of the Sphere.** Advantage on the Arcana check. When the holder
+  starts their turn in control, a Magic action moves the sphere 10 + 10 × the
+  Int modifier feet along a path around other creatures.
+- **Grid.** The sphere's cell blocks movement for PCs and enemies (not sight).
+  The combat grid draws it, the exploration map's token follows it, and it's
+  left out of the Interact choices.
+- **Engine.** Lives in `services/annihilationSphere.ts`.
+
+Simplifications:
+- **Only in a fight.** Out of combat the sphere just hovers.
+- **Toward a creature.** It's driven toward a chosen creature rather than in
+  any direction.
+- **Not modeled.** Matter it passes through, Artifacts, and the portal and
+  extradimensional-space table.
+- **Monsters ignore it.** Monsters never try to seize it.
 
 ## 7. Core rules not found
 

@@ -1993,6 +1993,12 @@ export interface SpellZone {
 }
 
 export interface GameState {
+  // SRD Sphere of Annihilation — per room: where the sphere hovers now (absent ⇒
+  // the room object's authored cell) and who controls it, since which round.
+  annihilation_spheres?: Record<
+    string,
+    { pos: GridPos; controllerId?: string; controlRound?: number }
+  >;
   // SRD Legendary Resistance uses spent, by enemy id. Cleared on a Long Rest
   // (the "per Day" reset).
   legendary_resistance_used?: Record<string, number>;

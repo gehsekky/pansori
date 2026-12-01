@@ -273,6 +273,14 @@ function GridCombatView({
   function isObstacle(x: number, y: number): boolean {
     return obstacleSet.has(`${x},${y}`);
   }
+  // SRD Sphere of Annihilation — where the room's sphere hovers now (it moves
+  // when driven). Blocks movement but not sight.
+  const spherePt =
+    state.annihilation_spheres?.[state.current_room]?.pos ??
+    currentRoom?.objects?.find((o) => o.sphereOfAnnihilation && o.pos)?.pos;
+  function isSphere(x: number, y: number): boolean {
+    return !!spherePt && spherePt.x === x && spherePt.y === y;
+  }
   // Difficult terrain — 2× movement cost. Engine enforces the cost; FE
   // tints the cell so the player can see why a path may eat extra
   // movement and adds an info marker in the tooltip / aria-label.
@@ -375,6 +383,7 @@ function GridCombatView({
               .filter((e) => e.id !== activeEntity.id && e.hp > 0)
               .map((e) => `${e.pos.x},${e.pos.y}`),
             ...obstacleSet,
+            ...(spherePt ? [`${spherePt.x},${spherePt.y}`] : []),
           ].values()
         ),
         doubled: doubledCellsFor(currentRoom, activeChar),
@@ -385,7 +394,7 @@ function GridCombatView({
   function isReachable(x: number, y: number): boolean {
     if (!activeEntity || activeChar?.dead) return false;
     if (entityAt(x, y)) return false;
-    if (isObstacle(x, y)) return false;
+    if (isObstacle(x, y) || isSphere(x, y)) return false;
     const cost = moveCosts.get(`${x},${y}`);
     return cost !== undefined && cost > 0 && cost <= remainingSquares;
   }
@@ -421,6 +430,7 @@ function GridCombatView({
       const ent = entityAt(x, y);
       const corpse = ent ? undefined : corpseAt(x, y);
       const obstacle = !ent && !corpse && isObstacle(x, y);
+      const sphere = !ent && !corpse && !obstacle && isSphere(x, y);
       const difficult = !obstacle && isDifficult(x, y);
       const reachable = isReachable(x, y);
       const isActive = ent && ent.id === activeId && !ent.isEnemy;
@@ -568,6 +578,19 @@ function GridCombatView({
               💀
             </span>
           </div>
+        ) : sphere ? (
+          <div
+            data-testid="annihilation-sphere"
+            title="Sphere of Annihilation — blocks movement; touching it is deadly"
+            aria-hidden="true"
+            style={{
+              width: TOKEN_PX * 0.7,
+              height: TOKEN_PX * 0.7,
+              borderRadius: '50%',
+              background: 'radial-gradient(circle at 35% 35%, #2b2433, #000 70%)',
+              boxShadow: '0 0 6px 2px rgba(150, 80, 220, 0.75)',
+            }}
+          />
         ) : obstacle ? (
           // Static obstacle marker — blocks movement and grants cover. Rendered
           // as a distinct stone-grey block so it reads as scenery, not a token.
@@ -594,6 +617,8 @@ function GridCombatView({
         }
       } else if (corpse && !hideCorpse) {
         ariaParts.push(`${displayName(corpse)}, corpse`);
+      } else if (sphere) {
+        ariaParts.push('Sphere of Annihilation, blocks movement');
       } else if (obstacle) {
         ariaParts.push('obstacle, blocks movement');
       } else if (losBlocked) {

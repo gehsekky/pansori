@@ -920,6 +920,8 @@ export interface CampaignRoomObject {
   // set a flag / advance a quest directly. Mirrors the engine RoomObject.
   onFound?: GameConsequence[];
   pos?: GridPos;
+  // SRD Sphere of Annihilation hovering at `pos`. Mirrors the engine RoomObject.
+  sphereOfAnnihilation?: boolean;
 }
 
 // At most one trap per room (the engine's Trap shape). The mechanical

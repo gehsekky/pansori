@@ -958,6 +958,11 @@ export type StructuredAction =
   // RE-4 — reposition a persistent damage zone (Flaming Sphere roll, Moonbeam /
   // Call Lightning re-aim) onto a cell within the spell's move range.
   | { type: 'move_zone'; zoneId: string; to: GridPos }
+  // SRD Sphere of Annihilation — seize control (DC 25 Arcana), or drive it at a
+  // creature (a Bonus Action while in control; a Magic action with the
+  // Talisman of the Sphere at the start of the next turn).
+  | { type: 'sphere_control' }
+  | { type: 'sphere_move'; targetId: string; talisman?: boolean }
   // RE-4 — re-issue a recurring spell attack (Spiritual Weapon / Vampiric Touch)
   // at a target on a later turn, for the spell's recurring cost.
   | { type: 'recurring_spell_attack'; targetEnemyId?: string }
@@ -1127,6 +1132,7 @@ export type ChoiceDirection = 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW';
 export type ChoiceKind =
   | 'grid_move'
   | 'move_zone'
+  | 'sphere'
   | 'recurring_spell_attack'
   | 'use_breath'
   | 'dash'
@@ -1336,6 +1342,11 @@ export interface RoomObject {
   // (the `approach` action) and the "Interact" choice is gated on adjacency.
   // Unset → object stays text-only (legacy behaviour).
   pos?: GridPos;
+  // SRD Sphere of Annihilation — this object is a sphere hovering at `pos`. It
+  // isn't searched: in a fight a PC can seize control of it (DC 25 Arcana) and
+  // drive it into foes. Where it has moved to lives in
+  // GameState.annihilation_spheres.
+  sphereOfAnnihilation?: boolean;
 }
 
 export interface NpcShopEntry {

@@ -67,6 +67,7 @@ import {
 } from './combatTactical.js';
 import { handleLongRest, handleShortRest } from './rest.js';
 import { handleResolveReaction, handleUseReaction } from './reaction.js';
+import { handleSphereControl, handleSphereMove } from '../annihilationSphere.js';
 import type { StructuredAction } from '../../types.js';
 import { handleApproach } from './approach.js';
 import { handleAttack } from './attack/index.js';
@@ -174,6 +175,8 @@ const handlers: Partial<Record<StructuredAction['type'], ActionHandler>> = {
   familiar_attack: handleFamiliarAttack as ActionHandler,
   familiar_quick_attack: handleFamiliarQuickAttack as ActionHandler,
   move_zone: handleMoveZone as ActionHandler,
+  sphere_control: handleSphereControl as ActionHandler,
+  sphere_move: handleSphereMove as ActionHandler,
   loot: handleLoot as ActionHandler,
   sneak: handleSneak as ActionHandler,
   disarm_trap: handleDisarmTrap as ActionHandler,

@@ -1583,6 +1583,8 @@ const RoomObjectSchema = z
     // Consequences fired once on a successful search (after loot).
     onFound: z.array(DialogueConsequenceSchema).max(8).optional(),
     pos: GridPosSchema.optional(),
+    // SRD Sphere of Annihilation hovering at `pos` (needs a `pos`).
+    sphereOfAnnihilation: z.boolean().optional(),
   })
   .strict();
 

@@ -212,6 +212,8 @@ interface EditorObject {
   searchDC?: number;
   lootIds?: string[];
   pos?: { x: number; y: number };
+  // SRD Sphere of Annihilation hovering at `pos` (not searched).
+  sphereOfAnnihilation?: boolean;
   [key: string]: unknown;
 }
 
@@ -1340,6 +1342,7 @@ function RegionEditorScreen({
               else delete c[k];
             }
             if (c.searchDC === undefined) delete c.searchDC;
+            if (!c.sphereOfAnnihilation) delete c.sphereOfAnnihilation;
             if (!c.lootIds || c.lootIds.length === 0) delete c.lootIds;
             if (!c.pos) delete c.pos;
             return c;
@@ -3627,6 +3630,33 @@ function RegionEditorScreen({
                               setSaved(false);
                             }}
                           />
+                        </div>
+                        <div style={{ flex: '0 1 150px', alignSelf: 'flex-end', paddingBottom: 8 }}>
+                          <label
+                            style={{
+                              display: 'flex',
+                              gap: 6,
+                              alignItems: 'center',
+                              fontSize: '0.75rem',
+                              color: 'var(--t-mid)',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <input
+                              type="checkbox"
+                              data-testid={`obj-sphere-${i}`}
+                              checked={!!o.sphereOfAnnihilation}
+                              onChange={(ev) => {
+                                const sphereOfAnnihilation = ev.target.checked || undefined;
+                                setPlacedObjects((prev) =>
+                                  prev.map((p, j) => (j === i ? { ...p, sphereOfAnnihilation } : p))
+                                );
+                                setDirty(true);
+                                setSaved(false);
+                              }}
+                            />
+                            SPHERE OF ANNIHILATION
+                          </label>
                         </div>
                         <span
                           style={{

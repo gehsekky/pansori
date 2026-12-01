@@ -957,7 +957,16 @@ export default function App() {
                                   (o) =>
                                     o.pos && !searchedHere.has(`${gameState.current_room}:${o.id}`)
                                 )
-                                .map((o) => ({ id: o.id, pos: o.pos!, name: o.name }))
+                                .map((o) => ({
+                                  id: o.id,
+                                  // A Sphere of Annihilation may have been driven elsewhere.
+                                  pos:
+                                    (o.sphereOfAnnihilation
+                                      ? gameState.annihilation_spheres?.[gameState.current_room]
+                                          ?.pos
+                                      : undefined) ?? o.pos!,
+                                  name: o.name,
+                                }))
                             : [];
                         const interactById = new Map(
                           choices

@@ -263,6 +263,12 @@ export interface Character {
 // `CombatEvent` is re-exported from ./shared-types (see src/shared/types.ts).
 
 export interface GameState {
+  // SRD Sphere of Annihilation — per room: where the sphere hovers now (absent ⇒
+  // the room object's authored cell) and who controls it, since which round.
+  annihilation_spheres?: Record<
+    string,
+    { pos: GridPos; controllerId?: string; controlRound?: number }
+  >;
   // Party
   characters: Character[];
   active_character_id: string;

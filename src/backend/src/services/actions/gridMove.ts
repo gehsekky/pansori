@@ -7,6 +7,7 @@ import { applyDamage } from '../damage.js';
 import { hasAcrobaticMovement } from '../monkFeatures.js';
 import { hasInvocation } from '../invocations.js';
 import { resolveEnemyAttack } from '../rulesEngine.js';
+import { sphereBlockedCells } from '../annihilationSphere.js';
 import { updatePcActor } from './actor.js';
 
 /**
@@ -112,6 +113,8 @@ export const handleGridMove: ActionHandler<{
       .map((e) => e.pos),
     ...(isFlying ? [] : roomObstacles),
     ...wallMoveCells,
+    // SRD Sphere of Annihilation — no one walks into it.
+    ...sphereBlockedCells(ctx.st, ctx.seed, ctx.roomId),
   ];
 
   const path = findPath(charEntity.pos, action.to, blocked, gridW, gridH);

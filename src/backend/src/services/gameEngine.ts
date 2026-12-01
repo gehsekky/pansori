@@ -132,6 +132,14 @@ import {
   potionResists,
 } from './potions.js';
 import {
+  SPHERE_CONTROL_DC,
+  SPHERE_REACH_FT,
+  sphereBlockedCells,
+  sphereControl,
+  sphereMoveFt,
+  spherePos,
+} from './annihilationSphere.js';
+import {
   absorbEnemySpell,
   attuneBlocker,
   itemCastOptions,
@@ -5804,6 +5812,7 @@ export function generateChoices(state: GameState, seed: Seed, context: Context):
     const useBonus = false;
     for (const obj of currentRoom.objects) {
       if (MAX_CHOICES && choices.length >= MAX_CHOICES) break;
+      if (obj.sphereOfAnnihilation) continue; // not something to search
       const searchKey = `${roomId}:${obj.id}`;
       const alreadySearched = (state.objects_searched ?? []).includes(searchKey);
       // A positioned object renders as a map token; gate its Interact choice on
@@ -8354,6 +8363,46 @@ export function generateChoices(state: GameState, seed: Seed, context: Context):
           label: `Move ${z.name} onto the ${en.name} (${moveCost === 'bonus_action' ? 'bonus action' : 'action'})`,
           action: { type: 'move_zone', zoneId: z.id, to: ent.pos },
           kind: 'move_zone',
+        });
+      }
+    }
+  }
+
+  // ── SRD Sphere of Annihilation — seize it (DC 25 Arcana, Magic action) or,
+  // in control, drive it at a foe (Bonus Action; the Talisman's Magic action).
+  const spherePt = state.combat_active ? spherePos(state, seed, roomId) : undefined;
+  if (spherePt && state.entities) {
+    const selfPos = state.entities.find((e) => e.id === char.id)?.pos;
+    const control = sphereControl(state, roomId, char);
+    if (
+      control !== 'bonus' &&
+      !char.turn_actions.action_used &&
+      selfPos &&
+      distanceFeet(selfPos, spherePt) <= SPHERE_REACH_FT
+    ) {
+      choices.push({
+        label: `Seize the Sphere of Annihilation — DC ${SPHERE_CONTROL_DC} Arcana check (action)`,
+        action: { type: 'sphere_control' },
+        kind: 'sphere',
+      });
+    }
+    const talisman = control === 'talisman';
+    const slotFree = talisman
+      ? !char.turn_actions.action_used
+      : !char.turn_actions.bonus_action_used;
+    if (control && slotFree) {
+      const reach = sphereMoveFt(char, talisman);
+      for (const en of livingEnemies) {
+        if (MAX_CHOICES && choices.length >= MAX_CHOICES) break;
+        const ent = state.entities.find((e) => e.id === en.id && e.isEnemy && e.hp > 0);
+        if (!ent || distanceFeet(spherePt, ent.pos) > reach) continue;
+        choices.push({
+          label: talisman
+            ? `Steer the Sphere of Annihilation at the ${en.name} (Talisman, action)`
+            : `Drive the Sphere of Annihilation at the ${en.name} (bonus action)`,
+          action: { type: 'sphere_move', targetId: en.id, ...(talisman ? { talisman: true } : {}) },
+          kind: 'sphere',
+          ...(talisman ? {} : { requiresBonusAction: true }),
         });
       }
     }
@@ -11401,6 +11450,8 @@ export async function runEnemyTurns(args: {
     ...(args.seed.rooms.find((r) => r.id === st.current_room)?.obstacles ?? []),
     ...wallObstacleCells(st, st.current_room, 'movement'),
     ...wallObstacleCells(st, st.current_room, 'los'),
+    // SRD Sphere of Annihilation — enemies route around it.
+    ...sphereBlockedCells(st, args.seed, st.current_room),
   ];
 
   while (

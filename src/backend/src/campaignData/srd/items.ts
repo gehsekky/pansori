@@ -3911,6 +3911,16 @@ const WONDROUS_2: Array<[string, LootItem]> = [
     'neck',
     { requiresAttunement: true, wornEffects: [{ kind: 'spell_attack_bonus', bonus: 2 }] }
   ),
+  // SRD Talisman of the Sphere — read by the Sphere of Annihilation
+  // (services/annihilationSphere.ts) while it's attuned.
+  wondrous(
+    'talisman_of_the_sphere',
+    'Talisman of the Sphere',
+    'Legendary',
+    'While you hold it, you have Advantage on the Arcana check to control a Sphere of Annihilation, and when you start your turn in control of one you can take a Magic action to move it 10 feet plus 10 times your Intelligence modifier, along any path.',
+    null,
+    { requiresAttunement: true, carried: true, weight: 1 }
+  ),
   // SRD Scarab of Protection. Simplification: Preservation's charges aren't modeled.
   wondrous(
     'scarab_of_protection',
