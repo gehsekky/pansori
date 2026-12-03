@@ -1040,7 +1040,9 @@ export interface Spell {
     | 'sneezing_dust'
     | 'scintillating_colors'
     | 'lightning_spheres'
-    | 'lightning_sphere';
+    | 'lightning_sphere'
+    | 'dragon_orb_peer'
+    | 'dragon_orb_call';
   // SRD 5.2.1: spell range. 'self' = no external target; 'touch' = adjacent
   // only (≤ 5 ft / 1 grid square); 'ranged' uses rangeFt for the max distance.
   // When unspecified, the engine treats the spell as untargeted/utility.
@@ -1292,6 +1294,9 @@ export interface InventoryItem {
   energy?: number;
   // `ItemSpell.uses` spent, by spell id (Helm of Brilliance gems).
   spell_uses?: Record<string, number>;
+  // SRD Dragon Orb — who peered into it while attuned, and the outcome:
+  // mastered, or Charmed by the dragon essence within (lasts while attuned).
+  orb_bond?: { charId: string; state: 'controlled' | 'charmed' };
   [key: string]: unknown;
 }
 

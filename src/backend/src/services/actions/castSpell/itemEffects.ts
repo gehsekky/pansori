@@ -28,7 +28,7 @@ import {
   splitEncounterXp,
 } from '../../gameEngine.js';
 import { legendaryResistInto, magicResistanceAdvantage } from '../../monsterSaves.js';
-import { maxCastableLevel, onSpellList } from '../../chargedItems.js';
+import { maxCastableLevel, onSpellList, orbBond } from '../../chargedItems.js';
 import { syncSetAbilities, wornSaveBonus } from '../../wornEffects.js';
 import { ITEM_POWERS } from '../../../campaignData/srd/itemPowers.js';
 import { SRD_ITEMS } from '../../../campaignData/srd/items.js';
@@ -122,6 +122,12 @@ export function runItemEffect(
     case 'lightning_sphere':
       sendSphere(ctx, spell);
       return false;
+    case 'dragon_orb_peer':
+      peerIntoOrb(ctx, action);
+      return true;
+    case 'dragon_orb_call':
+      callDragons(ctx);
+      return true;
     default:
       return false;
   }
@@ -564,6 +570,8 @@ function drawIllusion(ctx: ActionContext, slotNote: string): void {
 }
 
 const HAT_USED = 'hat_of_many_spells_used';
+/** SRD Dragon Orb — Call Dragons is spent until an hour passes (a rest). */
+export const ORB_CALL_USED = 'dragon_orb_call_used';
 
 /**
  * SRD Hat of Many Spells — why the wearer can't try `action.hatSpellId` right
@@ -610,6 +618,14 @@ export function itemEffectBlocker(
       return spheresLeft(ctx.actor.char, spell) > 0
         ? null
         : 'You have no Lightning Spheres of that kind.';
+    case 'dragon_orb_peer':
+      return orbBond(ctx.actor.char, usedItem(ctx, action))
+        ? 'You have already matched your will against the orb.'
+        : null;
+    case 'dragon_orb_call':
+      return (ctx.actor.char.class_resource_uses?.[ORB_CALL_USED] ?? 0) > 0
+        ? 'The orb is still quiet from its last call — wait an hour (a rest) before calling again.'
+        : null;
     default:
       return null;
   }
@@ -643,6 +659,10 @@ export function itemEffectHidden(
       return !combat;
     case 'lightning_sphere':
       return spheresLeft(char, spell) === 0;
+    case 'dragon_orb_peer':
+      return !!orbBond(char, inv);
+    case 'dragon_orb_call':
+      return (char.class_resource_uses?.[ORB_CALL_USED] ?? 0) > 0;
     default:
       return false;
   }
@@ -1566,4 +1586,45 @@ function sendSphere(ctx: ActionContext, spell: Spell): void {
       ? { lightning_spheres: { made, left } }
       : { lightning_spheres: undefined, concentrating_on: null }
   );
+}
+
+// ── SRD Dragon Orb ──────────────────────────────────────────────────────────
+const ORB_DC = 15;
+
+/**
+ * SRD Dragon Orb — peer into it: a DC 15 Charisma save. Success gives control
+ * for as long as the PC stays attuned; failure leaves them Charmed by it for as
+ * long (they can't end the attunement, and its powers stay out of reach).
+ */
+function peerIntoOrb(ctx: ActionContext, action: CastAction): void {
+  if (ctx.actor.kind !== 'pc') return;
+  const { char } = ctx.actor;
+  const inv = usedItem(ctx, action);
+  if (!inv) return;
+  const failed = rollConditionSave(
+    'cha',
+    char.cha,
+    ORB_DC - wornSaveBonus(char, 'cha', ctx.context.lootTable),
+    hasSaveProficiency(char, 'cha', ctx.context),
+    char,
+    0,
+    char.conditions
+  );
+  patchItem(ctx, inv.instance_id, {
+    orb_bond: { charId: char.id, state: failed ? 'charmed' : 'controlled' },
+  });
+  const lead = `${char.name} peers into the Dragon Orb as it swells and fills with mist (DC ${ORB_DC} Charisma save):`;
+  ctx.narrative = failed
+    ? `${lead} failed. The dragon within takes hold — ${char.name} is Charmed by the orb for as long as they stay attuned to it, and can't let go of that bond. It whispers of its own designs.`
+    : `${lead} success. The dragon within yields — the orb answers to ${char.name} for as long as they stay attuned to it.`;
+}
+
+/** SRD Dragon Orb — Call Dragons: a 40-mile summons; then an hour's wait. */
+function callDragons(ctx: ActionContext): void {
+  if (ctx.actor.kind !== 'pc') return;
+  const { char } = ctx.actor;
+  updatePcActor(ctx, {
+    class_resource_uses: { ...(char.class_resource_uses ?? {}), [ORB_CALL_USED]: 1 },
+  });
+  ctx.narrative = `${char.name} raises the Dragon Orb and it sends out a silent call, 40 miles in every direction. Any chromatic dragon within reach feels it — and will come to the orb by the most direct way it can, not necessarily as a friend.`;
 }

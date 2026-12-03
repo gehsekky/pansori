@@ -946,6 +946,7 @@ const LootItemSchema = z
             daily: z.boolean().optional(),
             attack: z.union([z.number().int().min(-5).max(20), z.literal('dex')]).optional(),
             selfOnly: z.boolean().optional(),
+            whenControlled: z.boolean().optional(),
             rechargeDays: z.number().int().min(1).max(30).optional(),
             uses: z.number().int().min(1).max(50).optional(),
             requires: z

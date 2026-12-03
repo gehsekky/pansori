@@ -804,6 +804,26 @@ export const ITEM_POWERS: Record<string, Spell> = {
     rangeKind: 'self',
     desc: "Speak the mirror's second command word to let the last creature it caught step out.",
   }),
+  // SRD Dragon Orb — peer into it to master it (or fall under its sway), and
+  // once mastered, call the chromatic dragons.
+  dragon_orb_peer: power({
+    id: 'dragon_orb_peer',
+    name: 'Peer into the Orb',
+    level: 1,
+    itemEffect: 'dragon_orb_peer',
+    targetType: 'self',
+    rangeKind: 'self',
+    desc: 'Gaze into the swirling mist and match your will against the dragon within: a DC 15 Charisma saving throw. Succeed and the orb is yours to command while you stay attuned; fail and it charms you for as long as you stay attuned.',
+  }),
+  dragon_orb_call: power({
+    id: 'dragon_orb_call',
+    name: 'Call Dragons',
+    level: 1,
+    itemEffect: 'dragon_orb_call',
+    targetType: 'self',
+    rangeKind: 'self',
+    desc: 'The orb sends a silent summons 40 miles in every direction. Chromatic dragons within reach feel compelled to come to it by the most direct route, and may not thank you for it. Usable again after an hour.',
+  }),
   // SRD Pipes of the Sewers — play them and spend a charge to call a Swarm of
   // Rats; it must resist the music (DC 15 Wisdom) or obey you.
   pipes_of_the_sewers: power({

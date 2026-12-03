@@ -2110,6 +2110,9 @@ export interface ItemSpell {
   attack?: number | 'dex';
   // The item casts it on its wearer only (Ring of Jumping, Boots of Levitation).
   selfOnly?: boolean;
+  // Only once the holder has mastered the item (Dragon Orb: a made DC 15
+  // Charisma save when peering into it — `InventoryItem.orb_bond`).
+  whenControlled?: boolean;
   // Each use risks the item blowing up in the user's hands (Horn of Blasting:
   // 20 percent, 10d6 Force) — it's then destroyed.
   backfire?: { chancePct: number; damage: string; damageType: string };

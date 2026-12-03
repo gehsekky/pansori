@@ -628,7 +628,7 @@ once and doesn't cover ability checks or the free level 1 spells; golems take
 no in-world time to build; the Bag of Devouring devours nothing yet. Still
 deferred: ~~Ioun Stone of Mastery~~ (done, batch 18); Iron Flask (capturing and releasing a creature); ~~Mirror of Life
 Trapping~~ (done, batch 19), ~~Sphere of Annihilation and Talisman of the Sphere~~ (done, batch 21);
-Apparatus of the Crab (a vehicle); Dragon Orb (an Artifact); the random-table
+Apparatus of the Crab (a vehicle); ~~Dragon Orb~~ (done, batch 22); the random-table
 items (Mysterious Deck, Wand of Wonder, Hat of Many Spells, Bag of Beans, Deck
 of Illusions, Robe of Useful Items) alongside the batch 9–10 deferrals.
 
@@ -850,6 +850,30 @@ Simplifications:
 - **Not modeled.** Matter it passes through, Artifacts, and the portal and
   extradimensional-space table.
 - **Monsters ignore it.** Monsters never try to seize it.
+
+**Batch 22 done 2026-12-03 — Dragon Orb.** An Artifact that needs attunement,
+with 7 charges (regains 1d4+3 at dawn).
+- **Peer into it.** A Magic action: a DC 15 Charisma save. The outcome is
+  stored on the orb instance as `orb_bond` (`controlled` or `charmed`), keyed
+  to the character, so an orb handed to someone else must be mastered again.
+  Ending the attunement clears it.
+- **Charmed.** The bearer can't end their attunement and can't use any of the
+  orb's powers.
+- **Mastered.** New `ItemSpell.whenControlled` gates its spells: Cure Wounds at
+  level 9 (4 charges), Daylight (1), Death Ward (2), Detect Magic (0) and
+  Scrying (3, DC 18). Call Dragons is a Magic action that can't be used again
+  until a Short or Long Rest (the SRD's hour).
+
+Simplifications:
+- **Charmed on the orb.** The charm is recorded on the orb, not as a condition
+  on the PC, so Greater Restoration and the like don't touch it; the orb's
+  at-will Suggestions are left to the table.
+- **Described only.** Scrying and the dragons answering the call aren't played
+  out.
+- **Indestructible.** Destroying the orb (a +3 weapon or Disintegrate) isn't
+  modeled; the SRD gives no weight, so it uses the catalog default of 1 lb.
+
+Still deferred: the Apparatus of the Crab (it needs a vehicle system).
 
 ## 7. Core rules not found
 

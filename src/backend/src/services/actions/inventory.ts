@@ -13,6 +13,7 @@ import {
   dailyUsed,
   markDaily,
   maxCastableLevel,
+  orbBond,
   restsLeft,
   spendCharges,
 } from '../chargedItems.js';
@@ -114,11 +115,20 @@ export const handleDeAttune: ActionHandler<{ type: 'de_attune'; instanceId: stri
     ctx.narrative = `The curse on the ${invItem?.name ?? 'item'} prevents voluntary de-attunement. Only the Remove Curse spell can break this bond.`;
     return;
   }
+  // SRD Dragon Orb — Charmed by the orb, you can't end your attunement to it.
+  if (invItem && orbBond(char, invItem) === 'charmed') {
+    ctx.narrative = `The ${invItem.name} won't let you go — the dragon within holds you in its thrall.`;
+    return;
+  }
   // De-attuning a currently-equipped attunement-required item also
   // implicitly unequips it (since the equip check gates on attunement).
   let next = {
     ...char,
     attuned_items: attunedList.filter((id) => id !== action.instanceId),
+    // SRD Dragon Orb — control lasts only while attuned.
+    inventory: char.inventory.map((i) =>
+      i.instance_id === action.instanceId && i.orb_bond ? { ...i, orb_bond: undefined } : i
+    ),
   };
   if (lootItem?.requiresAttunement) {
     next = { ...next, equipment: clearInstance(next.equipment, action.instanceId) };

@@ -2663,6 +2663,8 @@ const RARITY_VALUE = {
   Rare: 4000,
   'Very Rare': 40000,
   Legendary: 200000,
+  // Artifacts are priceless; this only sets what a merchant would pay.
+  Artifact: 500000,
 } as const;
 type Rarity = keyof typeof RARITY_VALUE;
 const WAND_CHARGES: ItemCharges = { max: 7, regain: '1d6+1', destroyOnLast: true };
@@ -3910,6 +3912,31 @@ const WONDROUS_2: Array<[string, LootItem]> = [
     'An unholy symbol: while you wear it, you gain +2 to spell attack rolls.',
     'neck',
     { requiresAttunement: true, wornEffects: [{ kind: 'spell_attack_bonus', bonus: 2 }] }
+  ),
+  // SRD Dragon Orb (Artifact). Simplifications: being Charmed by the orb is
+  // recorded on the orb (it locks your attunement and its powers) rather than
+  // as a condition on you, and its Suggestions are left to the table; Scrying
+  // and Call Dragons are described, not played out; the orb can't be destroyed.
+  wondrous(
+    'dragon_orb',
+    'Dragon Orb',
+    'Artifact',
+    "An etched crystal globe holding the essence of a dragon. While attuned, peer into it and make a DC 15 Charisma saving throw: succeed and you control it while attuned; fail and it charms you, and you can't end your attunement. Its master can spend its 7 charges (regains 1d4+3 at dawn) on Cure Wounds at level 9 (4 charges), Daylight (1), Death Ward (2), Detect Magic (0) or Scrying (3, save DC 18), and can call the chromatic dragons to it (once an hour).",
+    null,
+    {
+      requiresAttunement: true,
+      castWhileCarried: true,
+      charges: { max: 7, regain: '1d4+3' },
+      itemSpells: [
+        sp('dragon_orb_peer', 0),
+        sp('cure_wounds', 4, { level: 9, whenControlled: true }),
+        sp('daylight', 1, { whenControlled: true }),
+        sp('death_ward', 2, { whenControlled: true }),
+        sp('detect_magic', 0, { whenControlled: true }),
+        sp('scrying', 3, { dc: 18, whenControlled: true }),
+        sp('dragon_orb_call', 0, { whenControlled: true }),
+      ],
+    }
   ),
   // SRD Talisman of the Sphere — read by the Sphere of Annihilation
   // (services/annihilationSphere.ts) while it's attuned.

@@ -136,8 +136,32 @@ export function storedLevels(inv: InventoryItem): number {
   return (inv.stored_spells ?? []).reduce((n, s) => n + s.level, 0);
 }
 
-/** Why the character can't use an `ItemSpell.requires` item, or null. */
-function requiresBlocker(char: Character, is: ItemSpell, loot: LootItem): string | null {
+/** SRD Dragon Orb — this character's bond with the orb instance, if any. */
+export function orbBond(
+  char: Pick<Character, 'id'>,
+  inv: InventoryItem | undefined
+): 'controlled' | 'charmed' | undefined {
+  const b = inv?.orb_bond;
+  return b && b.charId === char.id ? b.state : undefined;
+}
+
+/**
+ * Why the character can't use an `ItemSpell.requires` item, or one that needs
+ * mastering first (`whenControlled`), or null.
+ */
+function requiresBlocker(
+  char: Character,
+  is: ItemSpell,
+  loot: LootItem,
+  inv: InventoryItem
+): string | null {
+  // SRD Dragon Orb — its spells answer only the one who controls it.
+  const bond = orbBond(char, inv);
+  if (is.whenControlled && bond !== 'controlled') {
+    return bond === 'charmed'
+      ? `The ${loot.name} holds you in its thrall — its magic isn't yours to command.`
+      : `You must peer into the ${loot.name} and master it first.`;
+  }
   const r = is.requires;
   if (!r) return null;
   if ((char.spell_slots_max?.[r.slotLevel] ?? 0) < r.slots) {
@@ -191,7 +215,7 @@ export function planItemCast(
   }
   const is = loot.itemSpells?.find((x) => x.spellId === spell.id);
   if (!is) return { error: `The ${loot.name} can't cast ${spell.name}.` };
-  const blocked = requiresBlocker(char, is, loot);
+  const blocked = requiresBlocker(char, is, loot, inv);
   if (blocked) return { error: blocked };
   if (is.uses && (inv.spell_uses?.[is.spellId] ?? 0) >= is.uses) {
     return { error: `The ${loot.name} has nothing left to cast ${spell.name} with.` };
@@ -429,7 +453,7 @@ export function itemCastOptions(
       const spell = itemSpellFor(spellTable, is.spellId);
       if (!spell || ((is.daily || is.rechargeDays) && dailyUsed(inv, dailyKey(is.spellId))))
         continue;
-      if (requiresBlocker(char, is, loot)) continue;
+      if (requiresBlocker(char, is, loot, inv)) continue;
       if (is.uses && (inv.spell_uses?.[is.spellId] ?? 0) >= is.uses) continue;
       const base = is.level ?? spell.level;
       for (let lvl = base; lvl <= (is.maxLevel ?? base); lvl++) {
