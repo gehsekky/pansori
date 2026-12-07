@@ -7,7 +7,7 @@
 // pattern as the chebyshev / cellsOnLine mirrors in GridCombatView.
 
 import type { ActiveGrid, GameState, GridPos, MapTransition, Seed, TerrainCell } from '../types';
-import { TERRAIN } from '../types';
+import { TERRAIN, partyBoatMph } from '../types';
 
 const DEFAULT_LOCAL_GRID = 10;
 const DEFAULT_LOCAL_SCALE = 5;
@@ -19,12 +19,14 @@ const DEFAULT_LOCAL_SCALE = 5;
 function mergeObstacles(
   legacy: GridPos[] | undefined,
   terrain: TerrainCell[] | undefined,
-  transitions: MapTransition[]
+  transitions: MapTransition[],
+  // A party carrying a boat can cross water squares (backend partyBoatMph).
+  boat = false
 ): GridPos[] {
   // Unknown terrain types (a content typo / bad cast) default to passable rather
   // than crashing the grid render — TERRAIN[type] would otherwise be undefined.
   const impassable = (terrain ?? [])
-    .filter((c) => !(TERRAIN[c.type]?.passable ?? true))
+    .filter((c) => !(boat && c.type === 'water') && !(TERRAIN[c.type]?.passable ?? true))
     .map((c) => c.pos);
   const transitionKeys = new Set(transitions.map((t) => `${t.pos.x},${t.pos.y}`));
   return [...(legacy ?? []), ...impassable].filter((o) => !transitionKeys.has(`${o.x},${o.y}`));
@@ -76,7 +78,12 @@ export function activeGrid(seed: Seed | undefined, st: GameState): ActiveGrid | 
       height: region.gridHeight,
       feetPerSquare: region.feetPerSquare,
       terrain: region.terrain ?? [],
-      obstacles: mergeObstacles(region.obstacles, region.terrain, transitions),
+      obstacles: mergeObstacles(
+        region.obstacles,
+        region.terrain,
+        transitions,
+        partyBoatMph(st.characters) !== undefined
+      ),
       startPos: region.startPos,
       transitions,
     };

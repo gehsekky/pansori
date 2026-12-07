@@ -129,6 +129,27 @@ describe('activeGrid (FE port)', () => {
     expect(g.obstacles).not.toContainEqual({ x: 2, y: 2 }); // road stays passable
   });
 
+  it('lets a party carrying a boat cross water (mirrors the backend)', () => {
+    const lakeSeed = {
+      ...seed,
+      regions: [
+        {
+          ...(seed.regions as NonNullable<Seed['regions']>)[0],
+          terrain: [{ pos: { x: 1, y: 1 }, type: 'water' }],
+        },
+      ],
+    } as unknown as Seed;
+    const withItem = (id: string) =>
+      activeGrid(lakeSeed, {
+        map_level: 'regional',
+        current_region_id: 'reg1',
+        characters: [{ inventory: [{ id, instance_id: 'b', name: id }] }],
+      } as unknown as GameState)!;
+    expect(withItem('rope_hempen').obstacles).toContainEqual({ x: 1, y: 1 });
+    expect(withItem('rowboat').obstacles).not.toContainEqual({ x: 1, y: 1 });
+    expect(withItem('folding_boat').obstacles).not.toContainEqual({ x: 1, y: 1 });
+  });
+
   it('treats an unknown terrain type as passable instead of crashing', () => {
     const badSeed = {
       ...seed,

@@ -875,6 +875,32 @@ Simplifications:
 
 Still deferred: the Apparatus of the Crab (it needs a vehicle system).
 
+**Batch 23 done 2026-12-07 — SRD vehicles.** New `LootItem.vehicle`
+(`VehicleStats`) holds the SRD table statistics.
+- **Drawn vehicles.** Carriage, Cart, Chariot, Sled and Wagon, with the SRD
+  weight and cost.
+- **Large vehicles.** Airship, Galley, Keelboat, Longship, Rowboat, Sailing
+  Ship and Warship, with speed, crew, passengers, cargo, AC, HP, damage
+  threshold and cost.
+- **Not carried.** An owned vehicle isn't carried: its item weight is 0, and
+  the table weight is kept in `vehicle.weightLb`. The Rowboat is the
+  exception: it weighs 100 lb and can be carried.
+- **Crossing water.** A party carrying a boat (a Rowboat or a Folding Boat,
+  `CARRIED_BOAT_MPH` / `partyBoatMph` in shared types) can cross water squares
+  on the regional map. Each water square is crossed at the boat's speed
+  (1½ mph), with no travel pace. The backend `mapEngine` and the frontend
+  `activeGrid` mirror both apply this.
+
+Simplifications:
+- **Drawn vehicles carry nothing extra.** The 5× cargo rule for pulled
+  vehicles isn't modeled; pansori sells no draft animals.
+- **Larger vessels are described only.** The Keelboat and the ships can be
+  bought but not sailed. They can't follow the party overland, and pansori has
+  no hirelings to crew them.
+- **No sailing conditions.** Wind, currents, ship repair and passenger fares
+  aren't modeled.
+- **Saddles, feed and stabling** from the same table aren't in the catalog.
+
 ## 7. Core rules not found
 
 **Grapple / Shove — done 2026-11-12** (`services/unarmedStrike.ts`). Now the

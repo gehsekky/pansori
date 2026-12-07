@@ -23,6 +23,7 @@ import {
   type TerrainCell,
   type TerrainType,
   type Town,
+  partyBoatMph,
 } from '../types.js';
 import { findPath, posEqual } from './gridEngine.js';
 import { elapsePotionTime } from './potions.js';
@@ -36,12 +37,14 @@ import { elapsePotionTime } from './potions.js';
 function mergeObstacles(
   legacy: GridPos[] | undefined,
   terrain: TerrainCell[] | undefined,
-  transitions: MapTransition[]
+  transitions: MapTransition[],
+  // SRD Large Vehicles — a party carrying a boat can cross water squares.
+  boat = false
 ): GridPos[] {
   // Unknown terrain types default to passable rather than throwing on the
   // undefined TERRAIN[type] lookup (mirrors activeGrid on the FE).
   const impassable = (terrain ?? [])
-    .filter((c) => !(TERRAIN[c.type]?.passable ?? true))
+    .filter((c) => !(boat && c.type === 'water') && !(TERRAIN[c.type]?.passable ?? true))
     .map((c) => c.pos);
   const transitionKeys = new Set(transitions.map((t) => `${t.pos.x},${t.pos.y}`));
   return [...(legacy ?? []), ...impassable].filter((o) => !transitionKeys.has(`${o.x},${o.y}`));
@@ -409,7 +412,12 @@ export function activeGrid(
       height: region.gridHeight,
       feetPerSquare: region.feetPerSquare,
       terrain: region.terrain ?? [],
-      obstacles: mergeObstacles(region.obstacles, region.terrain, transitions),
+      obstacles: mergeObstacles(
+        region.obstacles,
+        region.terrain,
+        transitions,
+        partyBoatMph(st.characters) !== undefined
+      ),
       startPos: region.startPos,
       transitions,
     };
@@ -577,6 +585,7 @@ export function resolveMarkerMove(
     const milesPerSquare = grid.feetPerSquare / FEET_PER_MILE;
     const pace: TravelPace = st.travel_pace ?? 'normal';
     const mph = PACE_MILES_PER_HOUR[pace];
+    const boatMph = partyBoatMph(st.characters);
     // Random encounters come ONLY from painted encounter zones — a square not in
     // a zone (or in a zone with an empty creature list) never rolls. The region
     // itself has no chance/table.
@@ -599,8 +608,12 @@ export function resolveMarkerMove(
       const terrain = terrainTypeAt(region?.terrain, cell);
       const spec = TERRAIN[terrain];
       // SRD: Travel Pace — minutes to cross this (terrain-weighted) square at
-      // the party's chosen pace.
-      const cellMin = Math.round((spec.travelMult * milesPerSquare * 60) / mph);
+      // the party's chosen pace. SRD Vehicles: on water the party moves at its
+      // boat's speed and chooses no pace.
+      const cellMin =
+        terrain === 'water' && boatMph
+          ? Math.round((milesPerSquare * 60) / boatMph)
+          : Math.round((spec.travelMult * milesPerSquare * 60) / mph);
       // The hour cap: stop BEFORE a square that would bust the travel turn —
       // except the first square, so a slow slog can always inch forward.
       if (crossed.length > 1 && elapsedMin + cellMin > TRAVEL_TURN_MIN) {

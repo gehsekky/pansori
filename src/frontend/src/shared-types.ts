@@ -2310,6 +2310,55 @@ export function iconForItem(item: IconableItem): ItemIconId {
   return 'misc';
 }
 
+/**
+ * SRD 5.2.1 vehicle statistics (the Tack, Harness, and Drawn Vehicles and the
+ * Airborne and Waterborne Vehicles tables). `mph` is the vessel's travel speed;
+ * drawn vehicles move at the party's travel pace.
+ */
+export interface VehicleStats {
+  kind: 'drawn' | 'waterborne' | 'airborne';
+  weightLb?: number;
+  mph?: number;
+  crew?: number;
+  passengers?: number;
+  cargoTons?: number;
+  ac?: number;
+  hp?: number;
+  damageThreshold?: number;
+}
+
+/**
+ * SRD "Large Vehicles" — boats the party can carry with it (a Rowboat can be
+ * carried; a Folding Boat folds into a box), by item id, with the speed in
+ * miles per hour they travel over water. Larger vessels can't follow the party
+ * overland, so only these open up water on the regional map.
+ */
+export const CARRIED_BOAT_MPH: Record<string, number> = {
+  rowboat: 1.5,
+  // SRD Folding Boat — unfolds into a Rowboat (or a Keelboat, which is slower).
+  folding_boat: 1.5,
+};
+
+/**
+ * The water speed (mph) of the fastest boat any living party member carries,
+ * or undefined when the party has none.
+ */
+export function partyBoatMph(
+  characters:
+    | ReadonlyArray<{ dead?: boolean; inventory?: ReadonlyArray<{ id: string }> }>
+    | undefined
+): number | undefined {
+  let best: number | undefined;
+  for (const c of characters ?? []) {
+    if (c.dead) continue;
+    for (const i of c.inventory ?? []) {
+      const mph = CARRIED_BOAT_MPH[i.id];
+      if (mph !== undefined && (best === undefined || mph > best)) best = mph;
+    }
+  }
+  return best;
+}
+
 export interface LootItem {
   id: string;
   name: string;
@@ -2430,6 +2479,10 @@ export interface LootItem {
   attuneBy?: string[];
   // Item spells usable while merely carried (Trident of Fish Command), not held.
   castWhileCarried?: boolean;
+  // SRD Mounts and Vehicles — a vehicle's statistics. An owned vehicle isn't
+  // carried (its item `weight` is 0; `weightLb` is the vehicle's own), except a
+  // Rowboat, which can be.
+  vehicle?: VehicleStats;
   // SRD activated weapons — armed on-hit powers, natural-20 death effects.
   weaponPowers?: WeaponPower[];
   critSlay?: CritSlay;

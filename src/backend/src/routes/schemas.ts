@@ -882,6 +882,20 @@ const LootItemSchema = z
     deflect: z.boolean().optional(),
     mightOfGiants: z.array(z.string().min(1).max(60)).max(6).optional(),
     castWhileCarried: z.boolean().optional(),
+    vehicle: z
+      .object({
+        kind: z.enum(['drawn', 'waterborne', 'airborne']),
+        weightLb: z.number().min(0).max(100000).optional(),
+        mph: z.number().min(0).max(100).optional(),
+        crew: z.number().int().min(0).max(1000).optional(),
+        passengers: z.number().int().min(0).max(1000).optional(),
+        cargoTons: z.number().min(0).max(10000).optional(),
+        ac: z.number().int().min(0).max(30).optional(),
+        hp: z.number().int().min(0).max(10000).optional(),
+        damageThreshold: z.number().int().min(0).max(100).optional(),
+      })
+      .strict()
+      .optional(),
     potion: PotionEffectSchema.optional(),
     carried: z.boolean().optional(),
     activate: z

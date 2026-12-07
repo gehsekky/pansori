@@ -4823,7 +4823,7 @@ const UTILITY_ITEMS: Array<[string, LootItem]> = [
     'folding_boat',
     'Folding Boat',
     'Rare',
-    'A small wooden box that unfolds into a Rowboat or a Keelboat at a command word, and folds back up when empty.',
+    'A small wooden box that unfolds into a Rowboat or a Keelboat at a command word, and folds back up when empty. Carrying it lets the party cross water on the regional map.',
     null,
     {
       weight: 4,
@@ -6189,7 +6189,139 @@ const MAGIC_ITEMS: Record<string, LootItem> = Object.fromEntries([
   ...RANDOM_ITEMS,
 ]);
 
-export const SRD_ITEMS: Record<string, LootItem> = { ...BASE_ITEMS, ...MAGIC_ITEMS };
+// ─── SRD Mounts and Vehicles ──────────────────────────────────────────────────
+// Drawn vehicles (Tack, Harness, and Drawn Vehicles table) and large vehicles
+// (Airborne and Waterborne Vehicles table). An owned vehicle isn't carried, so
+// its item weight is 0 and the table's weight sits in `vehicle.weightLb` — the
+// Rowboat excepted (it weighs 100 pounds and can be carried). Carried boats
+// open up water on the regional map (`CARRIED_BOAT_MPH`). Simplifications:
+// drawn vehicles carry no extra cargo (pansori sells no draft animals), and the
+// larger vessels are bought and described, not sailed — they need hired crews
+// and can't follow the party overland.
+function vehicleItem(
+  id: string,
+  name: string,
+  value: number,
+  desc: string,
+  vehicle: LootItem['vehicle'],
+  weight = 0
+): [string, LootItem] {
+  return [
+    id,
+    {
+      id,
+      name,
+      value,
+      desc,
+      weight,
+      type: 'misc',
+      slot: null,
+      damage: null,
+      ac_bonus: null,
+      heal: null,
+      effect: null,
+      aliases: [name.toLowerCase()],
+      vehicle,
+    },
+  ];
+}
+const drawn = (id: string, name: string, value: number, weightLb: number, desc: string) =>
+  vehicleItem(id, name, value, `${desc} Weighs ${weightLb} lb.; drawn by animals.`, {
+    kind: 'drawn',
+    weightLb,
+  });
+type ShipStats = Omit<NonNullable<LootItem['vehicle']>, 'kind' | 'weightLb'>;
+function ship(
+  id: string,
+  name: string,
+  value: number,
+  kind: 'waterborne' | 'airborne',
+  st: ShipStats,
+  desc: string,
+  weight = 0
+): [string, LootItem] {
+  const facts = [
+    `${st.mph} mph`,
+    `crew ${st.crew}`,
+    st.passengers ? `${st.passengers} passengers` : null,
+    st.cargoTons ? `${st.cargoTons} ton${st.cargoTons === 1 ? '' : 's'} of cargo` : null,
+    `AC ${st.ac}`,
+    `${st.hp} HP`,
+    st.damageThreshold ? `damage threshold ${st.damageThreshold}` : null,
+  ].filter(Boolean);
+  return vehicleItem(id, name, value, `${desc} (${facts.join(', ')}.)`, { kind, ...st }, weight);
+}
+
+const VEHICLE_ITEMS: Record<string, LootItem> = Object.fromEntries([
+  drawn('carriage', 'Carriage', 100, 600, 'An enclosed, four-wheeled coach for passengers.'),
+  drawn('cart', 'Cart', 15, 200, 'A two-wheeled cart for hauling goods.'),
+  drawn('chariot', 'Chariot', 250, 100, 'A light two-wheeled war car.'),
+  drawn('sled', 'Sled', 20, 300, 'Runners and a bed for hauling over snow and ice.'),
+  drawn('wagon', 'Wagon', 35, 400, 'A sturdy four-wheeled wagon for heavy loads.'),
+  ship(
+    'airship',
+    'Airship',
+    40000,
+    'airborne',
+    { mph: 8, crew: 10, passengers: 20, cargoTons: 1, ac: 13, hp: 300 },
+    'A vessel that sails the sky.'
+  ),
+  ship(
+    'galley',
+    'Galley',
+    30000,
+    'waterborne',
+    { mph: 4, crew: 80, cargoTons: 150, ac: 15, hp: 500, damageThreshold: 20 },
+    'A long oared warship.'
+  ),
+  ship(
+    'keelboat',
+    'Keelboat',
+    3000,
+    'waterborne',
+    { mph: 1, crew: 1, passengers: 6, cargoTons: 0.5, ac: 15, hp: 100, damageThreshold: 10 },
+    "A river and lake boat. It can't be rowed against a strong current, though animals on the shore can tow it upstream."
+  ),
+  ship(
+    'longship',
+    'Longship',
+    10000,
+    'waterborne',
+    { mph: 3, crew: 40, passengers: 150, cargoTons: 10, ac: 15, hp: 300, damageThreshold: 15 },
+    'A shallow-drafted ship under sail and oar.'
+  ),
+  ship(
+    'rowboat',
+    'Rowboat',
+    50,
+    'waterborne',
+    { mph: 1.5, crew: 1, passengers: 3, ac: 11, hp: 50 },
+    'A small boat for lakes and rivers, light enough to carry (100 lb.). Carrying one lets the party cross water on the regional map.',
+    100
+  ),
+  ship(
+    'sailing_ship',
+    'Sailing Ship',
+    10000,
+    'waterborne',
+    { mph: 2, crew: 20, passengers: 20, cargoTons: 100, ac: 15, hp: 300, damageThreshold: 15 },
+    'A seagoing merchant ship.'
+  ),
+  ship(
+    'warship',
+    'Warship',
+    25000,
+    'waterborne',
+    { mph: 2.5, crew: 60, passengers: 60, cargoTons: 200, ac: 15, hp: 500, damageThreshold: 20 },
+    'A heavy seagoing ship built for battle.'
+  ),
+]);
+
+export const SRD_ITEMS: Record<string, LootItem> = {
+  ...BASE_ITEMS,
+  ...VEHICLE_ITEMS,
+  ...MAGIC_ITEMS,
+};
 
 /** Every SRD item id, for contexts that want the full catalog. */
 export const ALL_SRD_ITEM_IDS: string[] = Object.keys(SRD_ITEMS);
