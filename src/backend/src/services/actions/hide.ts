@@ -7,7 +7,6 @@ import {
   consumeInspirationForCheck,
   consumeLuckForCheck,
   inflictCondition,
-  isHeavilyEncumbered,
 } from '../gameEngine.js';
 import { consumeStrokeOfLuck, strokeOfLuckAvailable } from '../strokeOfLuck.js';
 import {
@@ -68,7 +67,7 @@ export function resolveHideAttempt(ctx: ActionContext): HideResult {
         hideDc,
         hideProf,
         pc.char,
-        isHeavilyEncumbered(pc.char),
+        false,
         hasExpertise(pc.char, 'Stealth'),
         hasJackOfAllTrades(pc.char),
         inspAdv || luckAdv || wornSkillAdvantage(pc.char, 'stealth'),

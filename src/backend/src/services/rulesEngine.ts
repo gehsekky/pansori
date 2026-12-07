@@ -716,8 +716,7 @@ export function rollConditionSave(
   const baneRoll = targetConditions.includes('baned') ? d(4) : 0;
   // Save disadvantage from conditions (e.g. restrained → DEX saves). Advantage
   // and disadvantage cancel — see SRD advantage/disadvantage rules.
-  // `extraDisadvantage` covers any caller-supplied source (e.g. heavy
-  // encumbrance giving disadv on STR/DEX/CON saves per SRD).
+  // `extraDisadvantage` covers any caller-supplied source.
   const disadv = disadvantageOnSave(targetConditions, ability) || extraDisadvantage;
   // SRD Haste — "the target has Advantage on Dexterity saving
   // throws." Caller advantage wins by SRD stacking rules, so OR

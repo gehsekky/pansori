@@ -10,7 +10,6 @@ import {
 } from './multiclass.js';
 import type { ActionContext } from './actions/types.js';
 import { grappledAttackDisadvantage } from './unarmedStrike.js';
-import { isHeavilyEncumbered } from './gameEngine.js';
 import { updatePcActor } from './actions/actor.js';
 
 // SRD: Rules Glossary — Advantage / Disadvantage sources that apply to ANY
@@ -28,7 +27,6 @@ export interface AttackEdges {
   selfDisadvConditions: string[];
   /** The attacker's own advantage conditions (Invisible). */
   selfAdv: boolean;
-  heavilyEncumbered: boolean;
   /** Grappled, attacking someone other than the grappler. */
   grappled: boolean;
   /** Target is Prone and the attacker is within 5 ft. */
@@ -115,7 +113,6 @@ export function computeAttackEdges(
   const selfAdv = char.conditions.some((c) => PLAYER_ADV_CONDITIONS.has(c));
   // SRD Candle of Invocation — Advantage on D20 Tests within its light.
   const candleAdv = char.conditions.includes('candle_of_invocation');
-  const heavilyEncumbered = isHeavilyEncumbered(char);
   const grappled = grappledAttackDisadvantage(char.conditions, pcEnt?.grappled_by, targetId);
 
   // SRD Prone — Advantage if the attacker is within 5 ft, else Disadvantage.
@@ -256,7 +253,6 @@ export function computeAttackEdges(
   const disadvantage =
     rangedInMelee ||
     selfDisadvConditions.length > 0 ||
-    heavilyEncumbered ||
     grappled ||
     proneDisadv ||
     targetDisadvConditions.length > 0 ||
@@ -266,7 +262,6 @@ export function computeAttackEdges(
     rangedInMelee,
     selfDisadvConditions,
     selfAdv,
-    heavilyEncumbered,
     grappled,
     proneAdv,
     proneDisadv,
@@ -289,7 +284,6 @@ export function attackEdgeNote(e: AttackEdges): string {
   const dis = [
     e.rangedInMelee ? 'ranged in melee' : '',
     e.selfDisadvConditions.join(', '),
-    e.heavilyEncumbered ? 'heavily encumbered' : '',
     e.grappled ? 'grappled' : '',
     e.proneDisadv ? 'target prone (beyond 5 ft)' : '',
     e.darknessDisadv ? "can't see the target" : '',

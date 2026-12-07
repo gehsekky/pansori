@@ -2310,6 +2310,64 @@ export function iconForItem(item: IconableItem): ItemIconId {
   return 'misc';
 }
 
+// ─── SRD 5.2.1 Carrying Capacity ─────────────────────────────────────────────
+
+/**
+ * Carried weight. SRD Bag of Holding / Handy Haversack / Portable Hole /
+ * Efficient Quiver — what an extradimensional container holds doesn't weigh on
+ * its bearer (the container's own weight does). Items go in greedily: the
+ * Efficient Quiver takes ammunition and weapons first, then the general
+ * containers take the rest. Containers never hold each other (one inside
+ * another would tear open an Astral gate).
+ */
+export function carriedWeight(inventory: ReadonlyArray<object> | undefined): number {
+  type Inv = {
+    weight?: number;
+    count?: number;
+    holds?: { lb: number; ammoAndWeapons?: boolean };
+    type?: string;
+    slot?: string;
+  };
+  const items = (inventory ?? []) as Inv[];
+  const weightOf = (i: Inv) => (i.weight ?? 0) * (i.count ?? 1);
+  const total = items.reduce((sum, i) => sum + weightOf(i), 0);
+  const containers = items.filter((i) => i.holds);
+  if (containers.length === 0) return total;
+  const contents = items.filter((i) => !i.holds);
+  const ammoOrWeapon = (i: Inv) => i.type === 'weapon' || i.slot === 'quiver';
+  const quiverLoad = contents.filter(ammoOrWeapon).reduce((s, i) => s + weightOf(i), 0);
+  const quiverRoom = containers
+    .filter((c) => c.holds!.ammoAndWeapons)
+    .reduce((s, c) => s + c.holds!.lb, 0);
+  const inQuivers = Math.min(quiverLoad, quiverRoom);
+  const bagRoom = containers
+    .filter((c) => !c.holds!.ammoAndWeapons)
+    .reduce((s, c) => s + c.holds!.lb, 0);
+  const contentsWeight = contents.reduce((s, i) => s + weightOf(i), 0);
+  const inBags = Math.min(contentsWeight - inQuivers, bagRoom);
+  return total - inQuivers - inBags;
+}
+
+/**
+ * SRD 5.2.1 Carrying Capacity — Strength × 15 lb. for a Small or Medium
+ * creature, doubling with each size above Medium. Every SRD species is Small or
+ * Medium; Goliath Powerful Build counts as one size larger, and Large Form and
+ * Enlarge each make the character a size larger. (Reduce isn't counted: a Small
+ * or Medium creature made one size smaller has the same capacity, except a
+ * Small one becoming Tiny.)
+ */
+export function carryingCapacity(char: {
+  str: number;
+  species?: string;
+  conditions?: ReadonlyArray<string>;
+}): number {
+  const steps =
+    (char.species === 'goliath' ? 1 : 0) +
+    (char.conditions?.includes('large_form') ? 1 : 0) +
+    (char.conditions?.includes('enlarged') ? 1 : 0);
+  return char.str * 15 * 2 ** steps;
+}
+
 /**
  * SRD 5.2.1 vehicle statistics (the Tack, Harness, and Drawn Vehicles and the
  * Airborne and Waterborne Vehicles tables). `mph` is the vessel's travel speed;

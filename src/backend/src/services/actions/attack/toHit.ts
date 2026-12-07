@@ -196,7 +196,6 @@ export function computeToHitContext(
   const disadvReasons = [
     edges.rangedInMelee ? 'ranged in melee' : '',
     edges.selfDisadvConditions.join(', '),
-    edges.heavilyEncumbered ? 'heavily encumbered' : '',
     heavyWeaponSmallDisadv ? 'heavy weapon — Small creature' : '',
     !armorProficient ? `not proficient with ${equippedArmorLootItem?.name ?? 'armor'}` : '',
     edges.proneDisadv ? 'prone target beyond 5 ft' : '',

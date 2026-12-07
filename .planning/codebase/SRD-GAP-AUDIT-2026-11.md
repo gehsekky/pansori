@@ -901,6 +901,25 @@ Simplifications:
   aren't modeled.
 - **Saddles, feed and stabling** from the same table aren't in the catalog.
 
+**Batch 24 done 2026-12-07 — Carrying Capacity (accuracy fix).** The engine
+followed the 2014 Variant Encumbrance rule, which SRD 5.2.1 doesn't have.
+- **Speed.** Speed dropped by 10 ft past 5 × Str and by 20 ft past 10 × Str.
+  It now follows the Rules Glossary's Carrying Capacity: Str × 15 lb for a
+  Small or Medium creature, doubled for each size larger. Past capacity the
+  load is being dragged (Speed at most 5 ft); past twice capacity it can't be
+  moved.
+- **Size.** Goliath Powerful Build, Large Form and Enlarge each count as one
+  size larger.
+- **No Disadvantage.** "Heavily encumbered" gave Disadvantage on attack rolls,
+  Str/Dex/Con saving throws and Stealth checks (Hide, Sneak). It's removed.
+- **Shared helpers.** `carriedWeight` and `carryingCapacity` now live in
+  shared types, so the inventory footer matches the server. It now counts what
+  extradimensional containers hold and the size steps, and reads "within
+  capacity", "dragging — Speed 5 ft" or "too heavy to move".
+
+Simplification: Reduce isn't counted (only a Small creature made Tiny would
+lose capacity).
+
 ## 7. Core rules not found
 
 **Grapple / Shove — done 2026-11-12** (`services/unarmedStrike.ts`). Now the

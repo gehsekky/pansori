@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { SRD_ITEMS } from '../../campaignData/srd/items.js';
-import { isHeavilyEncumbered } from '../../services/gameEngine.js';
+import { isOverCapacity } from '../../services/gameEngine.js';
 import { makeChar } from '../../test-fixtures.js';
 
 const bundleLb = (id: string) => SRD_ITEMS[id].weight! * SRD_ITEMS[id].count!;
@@ -24,16 +24,16 @@ describe('ammunition weight', () => {
   });
 
   it('a big stack of arrows no longer weighs a character down', () => {
-    // 200 arrows weigh 10 lb — far under a Str 3 character's 30 lb limit.
+    // 200 arrows weigh 10 lb — far under a Str 3 character's 45 lb capacity.
     const archer = makeChar({
       str: 3,
       inventory: [{ ...SRD_ITEMS.arrows, instance_id: 'a', count: 200 }],
     });
-    expect(isHeavilyEncumbered(archer)).toBe(false);
+    expect(isOverCapacity(archer)).toBe(false);
     const laden = makeChar({
       str: 3,
       inventory: [{ ...SRD_ITEMS.arrows, instance_id: 'a', count: 1000 }],
     });
-    expect(isHeavilyEncumbered(laden)).toBe(true); // 50 lb
+    expect(isOverCapacity(laden)).toBe(true); // 50 lb
   });
 });

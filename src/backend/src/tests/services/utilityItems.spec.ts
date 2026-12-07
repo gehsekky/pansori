@@ -141,15 +141,15 @@ describe('catalog', () => {
 
 describe('extradimensional containers', () => {
   it('a Bag of Holding keeps its contents off your back', () => {
-    // STR 10: over 100 lb is Heavily Encumbered (−20 ft).
-    const loaded = makeChar({ str: 10, speed: 30, inventory: [misc(120)] as never });
-    expect(effectiveSpeed(loaded, lootTable)).toBe(10);
+    // STR 10: a 150 lb carrying capacity; past it the load is dragged (5 ft).
+    const loaded = makeChar({ str: 10, speed: 30, inventory: [misc(200)] as never });
+    expect(effectiveSpeed(loaded, lootTable)).toBe(5);
     const bag = { ...SRD_ITEMS.bag_of_holding, instance_id: 'b' };
-    const bagged = makeChar({ str: 10, speed: 30, inventory: [misc(120), bag] as never });
+    const bagged = makeChar({ str: 10, speed: 30, inventory: [misc(200), bag] as never });
     expect(effectiveSpeed(bagged, lootTable)).toBe(30);
-    // Past its 500 lb the rest counts again: 600 − 500 + 5 (the bag) = 105.
-    const over = makeChar({ str: 10, speed: 30, inventory: [misc(600), bag] as never });
-    expect(effectiveSpeed(over, lootTable)).toBe(10);
+    // Past its 500 lb the rest counts again: 700 − 500 + 5 (the bag) = 205.
+    const over = makeChar({ str: 10, speed: 30, inventory: [misc(700), bag] as never });
+    expect(effectiveSpeed(over, lootTable)).toBe(5);
   });
 
   it('the Efficient Quiver only takes ammunition and weapons', () => {
@@ -157,8 +157,8 @@ describe('extradimensional containers', () => {
     const arrows = { ...SRD_ITEMS.arrows, instance_id: 'a', count: 60 };
     const withArrows = makeChar({ str: 10, speed: 30, inventory: [arrows, quiver] as never });
     expect(effectiveSpeed(withArrows, lootTable)).toBe(30);
-    const withGear = makeChar({ str: 10, speed: 30, inventory: [misc(60), quiver] as never });
-    expect(effectiveSpeed(withGear, lootTable)).toBe(20);
+    const withGear = makeChar({ str: 10, speed: 30, inventory: [misc(160), quiver] as never });
+    expect(effectiveSpeed(withGear, lootTable)).toBe(5);
   });
 });
 

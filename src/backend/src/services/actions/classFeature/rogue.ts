@@ -16,8 +16,7 @@ import { resolveHideAttempt } from '../hide.js';
  *    (`canAttemptHide`), then a flat DC 15 Dexterity (Stealth) check (NOT
  *    contested vs passive Perception — that was the 2014 model). Success sets
  *    `invisible` and stores hide_dc (the check total) for enemies to beat with
- *    Perception/Search. Heavy encumbrance applies disadv; Halfling species
- *    gets the Lucky reroll.
+ *    Perception/Search. Halfling species gets the Lucky reroll.
  *  - `cunning_strike_{trip|poison|withdraw|disarm}`: L5+. Pre-commits
  *    an effect on the next Sneak Attack (consumed in attack.ts).
  */

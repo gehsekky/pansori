@@ -1,5 +1,5 @@
 import type { Character, EquipSlot, FrontendContext, GameState } from '../types';
-import { EQUIP_SLOTS, ITEM_ICONS, iconForItem } from '../types';
+import { EQUIP_SLOTS, ITEM_ICONS, carriedWeight, carryingCapacity, iconForItem } from '../types';
 import Dialog from './Dialog.tsx';
 import HoverTooltip from './HoverTooltip.tsx';
 import { ItemIcon } from '../lib/itemIcons.tsx';
@@ -19,22 +19,6 @@ interface Props {
 }
 
 type InvItem = Character['inventory'][number];
-
-// 5e carrying capacity: STR × 15 lbs (SRD).
-// Variant encumbrance (informational only — not enforced):
-//   STR × 5  = encumbered    (−10 ft speed)
-//   STR × 10 = heavily encumbered (−20 ft speed, disadv on STR/DEX/CON checks/attacks/saves)
-function carryingCapacity(str: number): number {
-  return str * 15;
-}
-
-function totalWeight(char: Character): number {
-  return (char.inventory ?? []).reduce((sum, i) => {
-    const w = (i as { weight?: number }).weight ?? 0;
-    const count = (i as { count?: number }).count ?? 1;
-    return sum + w * count;
-  }, 0);
-}
 
 // Display labels for each body slot.
 const SLOT_LABELS: Record<EquipSlot, string> = {
@@ -57,13 +41,12 @@ const SLOT_LABELS: Record<EquipSlot, string> = {
 // row stays compact for a lightly-equipped character.
 const CORE_SLOTS: EquipSlot[] = ['main_hand', 'armor', 'shield'];
 
-function encumbranceLabel(weight: number, str: number): { label: string; color: string } {
-  const cap = carryingCapacity(str);
-  if (weight <= str * 5) return { label: 'unencumbered', color: 'var(--t-dim)' };
-  if (weight <= str * 10) return { label: 'encumbered (−10 ft)', color: 'var(--t-hp-mid)' };
-  if (weight <= cap)
-    return { label: 'heavily encumbered (−20 ft, disadv)', color: 'var(--t-hp-low)' };
-  return { label: 'overloaded — cannot move', color: 'var(--t-hp-low)' };
+// SRD 5.2.1 Carrying Capacity — past it the load is dragged (Speed at most
+// 5 ft); past twice it, it can't be moved. (Mirrors backend effectiveSpeed.)
+function loadLabel(weight: number, cap: number): { label: string; color: string } {
+  if (weight <= cap) return { label: 'within capacity', color: 'var(--t-dim)' };
+  if (weight <= cap * 2) return { label: 'dragging — Speed 5 ft', color: 'var(--t-hp-mid)' };
+  return { label: 'too heavy to move', color: 'var(--t-hp-low)' };
 }
 
 // ─── Sort orders (exported for tests) ────────────────────────────────────────
@@ -146,9 +129,9 @@ function InventoryModal({
   if (!char) return null;
 
   const otherChars = state.characters.filter((c) => c.id !== char.id && !c.dead);
-  const weight = totalWeight(char);
-  const cap = carryingCapacity(char.str);
-  const enc = encumbranceLabel(weight, char.str);
+  const weight = carriedWeight(char.inventory);
+  const cap = carryingCapacity(char);
+  const enc = loadLabel(weight, cap);
 
   // Show the core combat slots always, plus any other slot the character has
   // something worn in — kept in canonical EQUIP_SLOTS order.
@@ -430,7 +413,7 @@ function InventoryModal({
       {/* Encumbrance footer */}
       <div className={styles.invFooter}>
         <span>
-          Carrying: <strong>{weight.toFixed(1)} lb</strong> / {cap} lb (STR {char.str} × 15)
+          Carrying: <strong>{weight.toFixed(1)} lb</strong> / {cap} lb capacity
         </span>
         <span style={{ color: enc.color }}>{enc.label}</span>
       </div>

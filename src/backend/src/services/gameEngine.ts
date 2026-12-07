@@ -86,7 +86,7 @@ import {
   circleLandSpells,
   syncSubclassSpells,
 } from './subclassSpells.js';
-import { COMBAT_LOG_MAX, clampCombatDim } from '../types.js';
+import { COMBAT_LOG_MAX, carriedWeight, carryingCapacity, clampCombatDim } from '../types.js';
 import {
   DEFAULT_SPEED_FEET,
   SQUARE_SIZE,
@@ -1377,11 +1377,6 @@ function conditionSavingThrow(
   // attuned). Folded into the effective DC, same mechanism as Aura of Protection.
   const wornBonus = wornSaveBonus(char, effect.ability, context.lootTable);
   const dcAdjusted = effect.dc - bardicRoll - auraBonus - wornBonus;
-  // SRD: heavy encumbrance imposes disadvantage on STR/DEX/CON saves
-  // (and checks, and attacks). Apply here so onHit-effect saves account for it.
-  const enc =
-    (effect.ability === 'str' || effect.ability === 'dex' || effect.ability === 'con') &&
-    isHeavilyEncumbered(char);
   // SRD species save advantages that key off the *condition being
   // applied* (not the save ability itself):
   //   Elf / Drow — Fey Ancestry, advantage on saves vs Charmed
@@ -1413,7 +1408,7 @@ function conditionSavingThrow(
     0,
     char.conditions ?? [],
     inspirationActive || luckActive || speciesAdv || dangerSenseAdv,
-    enc || demonCurseDisadv,
+    demonCurseDisadv,
     d20TestPenalty(char)
   );
   // SRD Fighter Indomitable — reroll the failed save with +Fighter level
@@ -1434,7 +1429,7 @@ function conditionSavingThrow(
           0,
           char.conditions ?? [],
           speciesAdv,
-          enc,
+          false,
           d20TestPenalty(char)
         )
     );
@@ -1456,7 +1451,7 @@ function conditionSavingThrow(
       0,
       char.conditions ?? [],
       speciesAdv,
-      enc,
+      false,
       d20TestPenalty(char),
       20
     );
@@ -1481,7 +1476,7 @@ function conditionSavingThrow(
           0,
           char.conditions ?? [],
           speciesAdv,
-          enc,
+          false,
           d20TestPenalty(char)
         )
     );
@@ -1507,7 +1502,7 @@ function conditionSavingThrow(
           0,
           char.conditions ?? [],
           speciesAdv,
-          enc,
+          false,
           d20TestPenalty(char)
         )
     );
@@ -1548,7 +1543,7 @@ function conditionSavingThrow(
         0,
         char.conditions ?? [],
         true, // Countercharm grants Advantage on the reroll
-        enc,
+        false,
         d20TestPenalty(char)
       );
       if (rescued) {
@@ -1582,7 +1577,7 @@ function conditionSavingThrow(
         0,
         char.conditions ?? [],
         speciesAdv,
-        enc,
+        false,
         d20TestPenalty(char)
       );
       deferredReroll = {
@@ -1603,7 +1598,7 @@ function conditionSavingThrow(
           0,
           char.conditions ?? [],
           true, // Countercharm grants Advantage on the reroll
-          enc,
+          false,
           d20TestPenalty(char)
         );
         deferredReroll = {
@@ -2947,11 +2942,9 @@ export function tickEnemyConditions(st: GameState): { st: GameState; narrative: 
   return { st: { ...st, entities }, narrative };
 }
 
-// SRD 5.2.1 (Variant Encumbrance) — speed reductions tied to carried weight.
-// ≤ 5×STR: normal speed
-// > 5×STR, ≤ 10×STR: -10 ft (encumbered)
-// > 10×STR, ≤ 15×STR: -20 ft (heavily encumbered)
-// > 15×STR: speed 0 (overloaded)
+// SRD 5.2.1 Carrying Capacity (Rules Glossary) — past what you can carry you're
+// dragging the load: Speed at most 5 feet; past what you can drag (twice the
+// carry limit), you can't move it at all. There is no Encumbered tier.
 export function effectiveSpeed(char: Character, lootTable: LootItem[] = []): number {
   let base = char.speed ?? DEFAULT_SPEED_FEET;
   // SRD Longstrider — +10 ft Speed for the duration (a flat increase before the
@@ -2994,14 +2987,10 @@ export function effectiveSpeed(char: Character, lootTable: LootItem[] = []): num
   // SRD Exhaustion — Speed is reduced by 5 ft per Exhaustion level.
   base = Math.max(0, base - 5 * (char.exhaustion_level ?? 0));
   if (speedFloor > 0) return base;
-  const weight = charCarriedWeight(char);
-  // SRD Goliath Powerful Build: count as one size larger for carrying
-  // capacity. Mechanically: double the effective STR-based thresholds.
-  const carryMult = char.species === 'goliath' ? 2 : 1;
-  const str = char.str * carryMult;
-  if (weight > str * 15) return 0;
-  if (weight > str * 10) return Math.max(0, base - 20);
-  if (weight > str * 5) return Math.max(0, base - 10);
+  const weight = carriedWeight(char.inventory);
+  const cap = carryingCapacity(char);
+  if (weight > cap * 2) return 0;
+  if (weight > cap) return Math.min(base, 5);
   return base;
 }
 
@@ -3027,53 +3016,15 @@ function wearingHeavyArmor(char: Character, lootTable: LootItem[]): boolean {
   return lootTable.find((l) => l.id === armorId)?.armorCategory === 'heavy';
 }
 
-/**
- * Carried weight. SRD Bag of Holding / Handy Haversack / Portable Hole /
- * Efficient Quiver — what an extradimensional container holds doesn't weigh on
- * its bearer (the container's own weight does). Items go in greedily: the
- * Efficient Quiver takes ammunition and weapons first, then the general
- * containers take the rest. Containers never hold each other (one inside
- * another would tear open an Astral gate).
- */
-function charCarriedWeight(char: Pick<Character, 'inventory'>): number {
-  type Inv = {
-    weight?: number;
-    count?: number;
-    holds?: LootItem['holds'];
-    type?: string;
-    slot?: string;
-  };
-  const items = (char.inventory ?? []) as Inv[];
-  const weightOf = (i: Inv) => (i.weight ?? 0) * (i.count ?? 1);
-  const total = items.reduce((sum, i) => sum + weightOf(i), 0);
-  const containers = items.filter((i) => i.holds);
-  if (containers.length === 0) return total;
-  const contents = items.filter((i) => !i.holds);
-  const ammoOrWeapon = (i: Inv) => i.type === 'weapon' || i.slot === 'quiver';
-  const quiverLoad = contents.filter(ammoOrWeapon).reduce((s, i) => s + weightOf(i), 0);
-  const quiverRoom = containers
-    .filter((c) => c.holds!.ammoAndWeapons)
-    .reduce((s, c) => s + c.holds!.lb, 0);
-  const inQuivers = Math.min(quiverLoad, quiverRoom);
-  const bagRoom = containers
-    .filter((c) => !c.holds!.ammoAndWeapons)
-    .reduce((s, c) => s + c.holds!.lb, 0);
-  const contentsWeight = contents.reduce((s, i) => s + weightOf(i), 0);
-  const inBags = Math.min(contentsWeight - inQuivers, bagRoom);
-  return total - inQuivers - inBags;
-}
+// SRD 5.2.1 Carrying Capacity / carried weight live in shared types (the
+// inventory screen shows the same numbers).
+export { carryingCapacity };
 
-// SRD Variant Encumbrance — Heavily Encumbered (>10×STR) gives
-// disadvantage on STR/DEX/CON ability checks, saving throws, AND attack
-// rolls. Encumbered (>5×STR) only reduces speed; we ignore it for
-// disadvantage purposes. Used in attack and skill/save resolution paths.
-export function isHeavilyEncumbered(
-  char: Pick<Character, 'inventory' | 'str' | 'species'>
+/** Whether `char` carries more than their carrying capacity (dragging it). */
+export function isOverCapacity(
+  char: Pick<Character, 'inventory' | 'str' | 'species' | 'conditions'>
 ): boolean {
-  const w = charCarriedWeight(char);
-  // Goliath Powerful Build: count as one size larger for carrying capacity.
-  const carryMult = char.species === 'goliath' ? 2 : 1;
-  return w > char.str * 10 * carryMult;
+  return carriedWeight(char.inventory) > carryingCapacity(char);
 }
 
 // ─── Enemy lookup helpers (multi-enemy per room) ──────────────────────────────

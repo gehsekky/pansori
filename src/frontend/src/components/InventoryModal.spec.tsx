@@ -91,6 +91,51 @@ describe('InventoryModal — storage grid', () => {
   });
 });
 
+describe('InventoryModal — carrying capacity (SRD 5.2.1)', () => {
+  const footer = (str: number, inventory: object[], species?: string) => {
+    const char = makeChar({ id: 'c1', name: 'Anna', str, species, inventory } as never);
+    const state = { ...makeState({}, {}), characters: [char], active_character_id: 'c1' };
+    const noop = vi.fn();
+    const { container } = render(
+      <InventoryModal
+        state={state}
+        ctx={mockCtx}
+        onClose={noop}
+        onEquip={noop}
+        onTransfer={noop}
+        onDrop={noop}
+        onReorder={noop}
+      />
+    );
+    return container.textContent ?? '';
+  };
+  const crate = (lb: number) => ({ instance_id: 'x', id: 'crate', name: 'Crate', weight: lb });
+
+  it('shows Strength × 15 capacity, with no Encumbered tier below it', () => {
+    const text = footer(10, [crate(120)]);
+    expect(text).toContain('120.0 lb / 150 lb capacity');
+    expect(text).toContain('within capacity');
+    expect(text).not.toMatch(/encumbered/);
+  });
+
+  it('past capacity the load is dragged; Powerful Build doubles it', () => {
+    expect(footer(10, [crate(200)])).toContain('dragging — Speed 5 ft');
+    expect(footer(10, [crate(400)])).toContain('too heavy to move');
+    expect(footer(10, [crate(200)], 'goliath')).toContain('/ 300 lb capacity');
+  });
+
+  it('a Bag of Holding keeps its contents off the total', () => {
+    const bag = {
+      instance_id: 'b',
+      id: 'bag_of_holding',
+      name: 'Bag',
+      weight: 5,
+      holds: { lb: 500 },
+    };
+    expect(footer(10, [crate(200), bag])).toContain('5.0 lb / 150 lb capacity');
+  });
+});
+
 describe('sort order helpers', () => {
   it('alphabeticalOrder sorts by display name', () => {
     expect(alphabeticalOrder(ITEMS as never)).toEqual(['a-1', 'p-1', 's-1']);

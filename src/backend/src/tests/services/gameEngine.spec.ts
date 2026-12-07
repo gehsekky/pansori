@@ -12,6 +12,7 @@ import {
   applyConsequence,
   backfillOwnership,
   buildArrivalNarrative,
+  carryingCapacity,
   generateChoices,
   normalizeState,
   preservesCriticalFacts,
@@ -2541,9 +2542,9 @@ describe('Magic Missile / Eldritch Blast multi-target (2024)', () => {
   });
 });
 
-describe('Heavy encumbrance disadvantage (2024 variant)', () => {
-  // 10 weight × 11 items = 110 lb. STR 10 → cap 150 lb total; heavy
-  // encumbrance triggers at > 100 lb (STR × 10).
+describe('Carrying capacity (SRD 5.2.1 — no encumbrance Disadvantage)', () => {
+  // 10 weight × 11 items = 110 lb. STR 10 → a 150 lb capacity. The 2014 variant
+  // rule's "heavily encumbered" (> STR × 10) isn't in SRD 5.2.1.
   function heavyLoadInventory() {
     return Array.from({ length: 11 }, (_, i) => ({
       instance_id: `bag-${i}`,
@@ -2553,7 +2554,7 @@ describe('Heavy encumbrance disadvantage (2024 variant)', () => {
     }));
   }
 
-  it('attack roll picks up "heavily encumbered" in disadvantage reasons', async () => {
+  it('a heavy (but within capacity) load gives no Disadvantage on attacks', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.999);
     const fighter = makeChar({
       id: 'f-enc',
@@ -2619,7 +2620,7 @@ describe('Heavy encumbrance disadvantage (2024 variant)', () => {
       seed: seedWithEnemy,
       context: ctx,
     });
-    expect(result.narrative).toMatch(/heavily encumbered/);
+    expect(result.narrative).not.toMatch(/encumbered/);
   });
 
   it('Bardic Inspiration die is consumed on a Stealth check', async () => {
@@ -2804,8 +2805,8 @@ describe('Heavy encumbrance disadvantage (2024 variant)', () => {
     expect(pcEnt?.pos).toEqual({ x: 5, y: 5 });
   });
 
-  it('Cunning Action Hide check fires with disadvantage when heavily encumbered', async () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0); // worst rolls — disadv intensifies
+  it('Cunning Action Hide under a heavy load is a plain check (no encumbrance Disadvantage)', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0); // worst rolls
     const rogue = makeChar({
       id: 'r-enc',
       character_class: 'Rogue',
@@ -2880,8 +2881,9 @@ describe('Heavy encumbrance disadvantage (2024 variant)', () => {
       },
       context: ctx,
     });
-    // Hide check with disadv on worst-roll mock should fail.
+    // The worst-roll mock fails the check; the load plays no part in it.
     expect(result.narrative).toMatch(/fails/);
+    expect(result.narrative).not.toMatch(/encumbered/);
   });
 });
 
@@ -3186,9 +3188,10 @@ describe('Species damage resistance (2024)', () => {
     expect(result.newState.characters[0].class_resource_uses?.relentless_endurance_used).toBe(1);
   });
 
-  it('Goliath Powerful Build: doubled STR for encumbrance — same load no longer heavy', async () => {
-    // Same loadout that triggered heavy-encumbrance for a STR-10 Human now
-    // passes for a STR-10 Goliath (effective STR 20 for carry).
+  it('Goliath Powerful Build: counts as one size larger — double carrying capacity', async () => {
+    // SRD 5.2.1 Carrying Capacity: STR × 15 for Medium, doubled one size up.
+    expect(carryingCapacity({ str: 10, species: 'human', conditions: [] })).toBe(150);
+    expect(carryingCapacity({ str: 10, species: 'goliath', conditions: [] })).toBe(300);
     vi.spyOn(Math, 'random').mockReturnValue(0.999);
     const goliath = makeChar({
       id: 'g-load',
@@ -3198,8 +3201,7 @@ describe('Species damage resistance (2024)', () => {
       equipment: { main_hand: 'sword-inst' },
       inventory: [
         { instance_id: 'sword-inst', id: 'shortsword', name: 'Shortsword' },
-        // 11 × 10 lb = 110 lb. STR 10 baseline cap is 100 lb (heavy at >100);
-        // Powerful Build doubles to 200 lb cap → not heavy.
+        // 11 × 10 lb = 110 lb — well within a 300 lb capacity.
         ...Array.from({ length: 11 }, (_, i) => ({
           instance_id: `bag-${i}`,
           id: 'bag',
@@ -3260,8 +3262,7 @@ describe('Species damage resistance (2024)', () => {
       seed: seedWithEnemy,
       context: ctx,
     });
-    // No "heavily encumbered" in the disadvantage reason chain.
-    expect(result.narrative).not.toMatch(/heavily encumbered/);
+    expect(result.narrative).not.toMatch(/encumbered/);
   });
 
   it('Dragonborn Breath Weapon: cone hits enemies in front, consumes 1/short-rest use', async () => {

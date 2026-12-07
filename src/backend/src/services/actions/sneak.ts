@@ -11,7 +11,6 @@ import {
   consumeInspirationForCheck,
   consumeLuckForCheck,
   endCombatState,
-  isHeavilyEncumbered,
   pick,
 } from '../gameEngine.js';
 import { consumeStrokeOfLuck, strokeOfLuckAvailable } from '../strokeOfLuck.js';
@@ -84,8 +83,8 @@ export const handleSneak: ActionHandler<{ type: 'sneak' }> = (ctx) => {
     const isActive = member.id === char.id;
     const proficient = hasSkillProficiency(member, 'stealth');
     // 2024 Exhaustion is a flat −2/level penalty (folded into d20TestPenalty),
-    // not Disadvantage.
-    const checkDisadv = isHeavilyEncumbered(member);
+    // not Disadvantage; SRD 5.2.1 has no encumbrance Disadvantage either.
+    const checkDisadv = false;
     const inspAdv = isActive ? consumeInspirationForCheck(member) : false;
     const luckAdv = isActive ? consumeLuckForCheck(member) : false;
     const bardicRoll = isActive ? consumeBardicForCheck(member) : 0;
